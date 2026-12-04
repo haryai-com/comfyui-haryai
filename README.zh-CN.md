@@ -9,7 +9,7 @@
 | HaryAI Video (Seedance) | HaryAI/video | Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock：文生视频、首尾帧、参考图、参考视频和参考音频、生成声音和对口型、草稿模式。输出 VIDEO（节点上直接预览）、任务 id，以及最后一帧的 IMAGE |
 | HaryAI Video Draft to Final | HaryAI/video | 用草稿的任务 id 出 1080p 成片 |
 | HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5、Nano Banana 2.1、Nano Banana 2：文生图，也可以放参考图或要修改的图（最多 14 张）。输出 IMAGE |
-| HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash、DeepSeek V4 Pro：在工作流里写视频提示词、分镜和镜头表，回复以文本输出，可以接到任何提示词输入上。DeepSeek V4.1 Flash 还能看图 |
+| HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash、DeepSeek V4 Pro、MiniMax M4：在工作流里写视频提示词、分镜和镜头表，回复以文本输出，可以接到任何提示词输入上。DeepSeek V4.1 Flash、MiniMax M4 还能看图 |
 
 ## 安装
 
@@ -50,10 +50,10 @@ git clone https://github.com/haryai-com/comfyui-haryai
 | 输入 | 作用 |
 |---|---|
 | prompt | 要写的内容 |
-| model | DeepSeek V4.1 Flash、DeepSeek V4 Pro |
+| model | DeepSeek V4.1 Flash、DeepSeek V4 Pro、MiniMax M4 |
 | system | 固定的要求，例如「写一段 Seedance 视频提示词：主体、动作、镜头、光线、风格。只回复提示词。」 |
 | temperature、max_tokens | 回复的变化程度和最长长度。max_tokens 包括模型回答前的思考（常常超过 1000 token），所以设成几千 |
-| images | 让模型看的图片（DeepSeek V4.1 Flash） |
+| images | 让模型看的图片（DeepSeek V4.1 Flash、MiniMax M4） |
 
 ## 费用
 
@@ -74,4 +74,4 @@ git clone https://github.com/haryai-com/comfyui-haryai
 - [n8n-nodes-haryai](https://github.com/haryai-com/n8n-nodes-haryai)：在 n8n 里用
 - 接口文档：[视频](https://haryai.com/docs/video.md)、[图片](https://haryai.com/docs/image.md)、[对话](https://haryai.com/docs/api.md)
 
-MIT 许可。价格截至 2026-12-02。
+MIT 许可。价格截至 2026-12-04。
