@@ -4,10 +4,16 @@
 # so a name stays as long as the site keeps it.
 
 VIDEO = {
-    "Seedance 2.5": {"id": "doubao-seedance-2-5-260628", "resolutions": ["480p", "720p", "1080p"], "seconds": [4, 30], "references": {"image": 30, "video": 10, "audio": 10}, "draft": True},
-    "Seedance 2.5 Unlock": {"id": "dreamina-seedance-2-5-260628", "resolutions": ["480p", "720p", "1080p"], "seconds": [4, 30], "references": {"image": 30, "video": 10, "audio": 10}, "draft": True},
-    "Seedance 2.5 Flash": {"id": "doubao-seedance-2-5-flash-261115", "resolutions": ["480p", "720p"], "seconds": [4, 30], "references": {"image": 10, "video": 5, "audio": 5}, "draft": False},
-    "Seedance 2.5 Flash Unlock": {"id": "dreamina-seedance-2-5-flash-261115", "resolutions": ["480p", "720p"], "seconds": [4, 30], "references": {"image": 10, "video": 5, "audio": 5}, "draft": False},
+    "Seedance 2.5": {"id": "doubao-seedance-2-5-260628", "resolutions": ["480p", "720p", "1080p"], "seconds": [4, 30], "references": {"image": 30, "video": 10, "audio": 10, "seconds": 30}, "draft": True},
+    "Seedance 2.5 Unlock": {"id": "dreamina-seedance-2-5-260628", "resolutions": ["480p", "720p", "1080p"], "seconds": [4, 30], "references": {"image": 30, "video": 10, "audio": 10, "seconds": 30}, "draft": True},
+    "Seedance 2.5 Flash": {"id": "doubao-seedance-2-5-flash-261115", "resolutions": ["480p", "720p"], "seconds": [4, 30], "references": {"image": 10, "video": 5, "audio": 5, "seconds": 30}, "draft": False},
+    "Seedance 2.5 Flash Unlock": {"id": "dreamina-seedance-2-5-flash-261115", "resolutions": ["480p", "720p"], "seconds": [4, 30], "references": {"image": 10, "video": 5, "audio": 5, "seconds": 30}, "draft": False},
+    "Seedance 2.0": {"id": "doubao-seedance-2-0-260128", "resolutions": ["480p", "720p", "1080p"], "seconds": [4, 15], "references": {"image": 9, "video": 3, "audio": 3, "seconds": 15}, "draft": False},
+    "Seedance 2.0 Unlock": {"id": "dreamina-seedance-2-0-260128", "resolutions": ["480p", "720p", "1080p"], "seconds": [4, 15], "references": {"image": 9, "video": 3, "audio": 3, "seconds": 15}, "draft": False},
+    "Seedance 2.0 Fast": {"id": "doubao-seedance-2-0-fast-260128", "resolutions": ["480p", "720p"], "seconds": [4, 15], "references": {"image": 9, "video": 3, "audio": 3, "seconds": 15}, "draft": False},
+    "Seedance 2.0 Fast Unlock": {"id": "dreamina-seedance-2-0-fast-260128", "resolutions": ["480p", "720p"], "seconds": [4, 15], "references": {"image": 9, "video": 3, "audio": 3, "seconds": 15}, "draft": False},
+    "Seedance 2.0 mini": {"id": "doubao-seedance-2-0-mini-260615", "resolutions": ["480p", "720p"], "seconds": [4, 15], "references": {"image": 9, "video": 3, "audio": 3, "seconds": 15}, "draft": False},
+    "Seedance 2.0 mini Unlock": {"id": "dreamina-seedance-2-0-mini-260615", "resolutions": ["480p", "720p"], "seconds": [4, 15], "references": {"image": 9, "video": 3, "audio": 3, "seconds": 15}, "draft": False},
 }
 
 IMAGE = {

@@ -35,9 +35,10 @@ SEED_TIP = "Change it to run again with the same inputs (ComfyUI reuses cached r
 RESOLUTIONS = [r for r in ("480p", "720p", "1080p") if any(r in m["resolutions"] for m in VIDEO.values())]
 DRAFT_MODELS = [name for name, m in VIDEO.items() if m["draft"]]
 RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]
-# Each reference video or audio clip is at least 2 s, together at most 30 s;
+# Each reference video or audio clip is at least 2 s; each, and each kind
+# together, at most the model's references["seconds"] (2.5: 30, 2.0: 15);
 # a reference video has 409,600 to 8,295,044 pixels (854x480 is enough).
-REF_MIN_SECONDS, REF_TOTAL_SECONDS = 2, 30
+REF_MIN_SECONDS = 2
 REF_MIN_PIXELS, REF_MAX_PIXELS = 409_600, 8_295_044
 # Reference files go inline as data URIs; keep the request well under the
 # 64 MB some proxies refuse.
@@ -228,7 +229,7 @@ class HaryAIVideo:
                 "prompt": ("STRING", {"multiline": True, "default": "",
                                       "tooltip": "Subject, action, camera, light, style. Spoken lines in quotes (turn on generate_audio). Refer to references as image 1, video 1, audio 1."}),
                 "model": (list(VIDEO), {"tooltip": "Unlock: the same model with fewer content limits (for example real people's faces), at a smaller discount."}),
-                "resolution": (RESOLUTIONS, {"default": "720p", "tooltip": "Flash models have 480p and 720p only."}),
+                "resolution": (RESOLUTIONS, {"default": "720p", "tooltip": "Flash, Fast and mini models have 480p and 720p only."}),
                 "ratio": (RATIOS, {"default": "16:9"}),
                 "duration": ("INT", {"default": 5, "min": 4, "max": longest, "step": 1, "tooltip": "Seconds. Billed per second of output."}),
                 "generate_audio": ("BOOLEAN", {"default": False}),
@@ -240,9 +241,9 @@ class HaryAIVideo:
                 "first_frame": ("IMAGE", {"tooltip": "Image to video: the clip starts from this frame."}),
                 "last_frame": ("IMAGE", {"tooltip": "Used together with first_frame."}),
                 "reference_images": ("IMAGE", {"tooltip": "A batch of images that keep a character or product. Not together with first/last frame."}),
-                **{f"reference_video_{i}": ("VIDEO", {"tooltip": "A video to follow for motion, camera or style, or to edit or extend: 2 s or longer, at least 480p. Reference videos together up to 30 s; billed as input seconds."})
+                **{f"reference_video_{i}": ("VIDEO", {"tooltip": "A video to follow for motion, camera or style, or to edit or extend: 2 s or longer, at least 480p. Reference videos together up to 30 s (15 s on Seedance 2.0); billed as input seconds."})
                    for i in (1, 2, 3)},
-                **{f"reference_audio_{i}": ("AUDIO", {"tooltip": "Music or a voice to follow: 2 s or longer, all reference audio together up to 30 s."})
+                **{f"reference_audio_{i}": ("AUDIO", {"tooltip": "Music or a voice to follow: 2 s or longer, all reference audio together up to 30 s (15 s on Seedance 2.0)."})
                    for i in (1, 2, 3)},
             },
         }
@@ -294,9 +295,10 @@ class HaryAIVideo:
         # Lengths first, so a set that's too long fails before anything is encoded.
         for kind, items, length in (("video", videos, lambda v: float(v.get_duration())),
                                     ("audio", audios, lambda a: a["waveform"].shape[-1] / int(a["sample_rate"]))):
+            limit = m["references"].get("seconds", 30)
             total = sum(length(item) for item in items)
-            if total > REF_TOTAL_SECONDS:
-                raise ValueError(f"The reference {kind} clips add up to {total:.1f} s; together they can be at most {REF_TOTAL_SECONDS} s.")
+            if total > limit:
+                raise ValueError(f"The reference {kind} clips add up to {total:.1f} s; on {model} they can be at most {limit} s, each and together.")
         size = 0
         for kind, items, encode, mime in (("video", videos, _video_bytes, "video/mp4"), ("audio", audios, _wav_bytes, "audio/wav")):
             for i, item in enumerate(items, 1):

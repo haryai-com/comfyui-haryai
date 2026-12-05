@@ -1,7 +1,7 @@
 [project]
 name = "comfyui-haryai"
 description = "HaryAI's models in ComfyUI: Seedance video (text, first and last frame, reference images, videos and audio, draft), Seedream and Nano Banana images, and DeepSeek chat for writing prompts and storyboards. Billed to your HaryAI balance at a discount off the official prices; no Comfy credits."
-version = "1.0.3"
+version = "1.0.4"
 license = { file = "LICENSE" }
 dependencies = []
 
