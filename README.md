@@ -9,7 +9,7 @@ ComfyUI nodes for [HaryAI](https://haryai.com/en/seedance-2-5-comfyui?utm_source
 | HaryAI Video (Seedance) | HaryAI/video | Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash and Seedance 2.5 Flash Unlock: text to video, first and last frame, reference images, videos and audio, sound and lip sync, draft mode. Outputs the VIDEO (previewed on the node), the task id and the last frame as an IMAGE |
 | HaryAI Video Draft to Final | HaryAI/video | The 1080p final of a draft, from its task id |
 | HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5, Nano Banana 2.1 and Nano Banana 2: text to image, reference images or an image to edit (up to 14). Outputs an IMAGE batch |
-| HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash, DeepSeek V4 Pro and MiniMax M4: writes video prompts, storyboards and shot lists inside the workflow. Outputs the reply as text for any prompt input; DeepSeek V4.1 Flash and MiniMax M4 can also look at images |
+| HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash, DeepSeek V4 Pro, MiniMax M4, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.5 and Claude Haiku 5.5: writes video prompts, storyboards and shot lists inside the workflow. Outputs the reply as text for any prompt input; DeepSeek V4.1 Flash, MiniMax M4, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.5 and Claude Haiku 5.5 can also look at images |
 
 ## Install
 
@@ -50,10 +50,10 @@ The clip is also saved to `ComfyUI/output/haryai/<task id>.mp4`.
 | Input | What it does |
 |---|---|
 | prompt | What you want written |
-| model | DeepSeek V4.1 Flash, DeepSeek V4 Pro or MiniMax M4 |
+| model | DeepSeek V4.1 Flash, DeepSeek V4 Pro, MiniMax M4, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.5 or Claude Haiku 5.5 |
 | system | Standing instructions, for example "Write one Seedance video prompt: subject, action, camera, light, style. Reply with the prompt only." |
 | temperature, max_tokens | How varied, and the longest reply. max_tokens counts the thinking the model does before it answers (often 1,000 tokens or more), so keep it in the thousands |
-| images | Images for the model to look at (DeepSeek V4.1 Flash and MiniMax M4) |
+| images | Images for the model to look at (DeepSeek V4.1 Flash, MiniMax M4, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.5 and Claude Haiku 5.5) |
 
 ## Cost
 
@@ -74,4 +74,4 @@ From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedanc
 - [n8n-nodes-haryai](https://github.com/haryai-com/n8n-nodes-haryai): the same in n8n
 - API reference: [video](https://haryai.com/docs/video.md), [images](https://haryai.com/docs/image.md), [chat](https://haryai.com/docs/api.md)
 
-MIT. Prices as of 2026-12-04.
+MIT. Prices as of 2026-12-05.
