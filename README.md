@@ -63,7 +63,7 @@ From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedanc
 
 **Does it use Comfy credits?** No. It calls HaryAI's API with your HaryAI key and bills your HaryAI balance.
 
-**How is it different from ComfyUI's built-in Seedance nodes?** Those bill Comfy credits at about 1.4 times the official price. Here the same model costs 34% less, and the pack adds image and chat nodes on the same balance.
+**How is it different from ComfyUI's built-in Seedance nodes?** Those bill Comfy credits at about 1.4 times the official price. Here the same model costs 34% less, and the pack also has image nodes, and chat nodes that write prompts and storyboards.
 
 **I installed seedance-comfyui before.** It keeps working. This package replaces it and can be installed beside it; the node names differ.
 

@@ -63,7 +63,7 @@ git clone https://github.com/haryai-com/comfyui-haryai
 
 **会扣 Comfy 积分吗？** 不会。节点用你的 HaryAI key 调用 HaryAI 的接口，从 HaryAI 余额扣费。
 
-**和 ComfyUI 自带的 Seedance 节点有什么区别？** 自带节点按官方价的约 1.4 倍扣 Comfy 积分。这里同一个模型便宜 34%，同一份余额还能用图片和对话节点。
+**和 ComfyUI 自带的 Seedance 节点有什么区别？** 自带节点按官方价的约 1.4 倍扣 Comfy 积分。这里同一个模型便宜 34%，这个节点包还有图片节点，以及写提示词和分镜的对话节点。
 
 **以前装过 seedance-comfyui 怎么办？** 它可以继续用。这个包取代了它，两个可以同时安装，节点名称不同。
 
