@@ -149,12 +149,26 @@ def _last_frame(path):
     return torch.from_numpy(arr)[None,]
 
 
-def _run_task(key, body, label):
-    """Submit a video task, wait for it, save the video. Returns (video, task_id, last_frame) with a preview."""
-    status, out = _request("POST", f"{VIDEO_BASE}/contents/generations/tasks", key, body, timeout=600)
-    if status != 200 or "id" not in out:
+def _dashscope_task(task):
+    """A DashScope task (HappyWan) in ModelArk's shape."""
+    out = task.get("output") or {}
+    state = out.get("task_status")
+    if state == "SUCCEEDED":
+        return {"status": "succeeded", "content": {"video_url": out.get("video_url")}}
+    if state in ("FAILED", "CANCELED", "UNKNOWN"):
+        return {"status": "failed", "error": {"code": out.get("code"), "message": out.get("message") or state}}
+    return {"status": "running"}
+
+
+def _run_task(key, body, label, api="ark"):
+    """Submit a video task, wait for it, save the video. Returns (video, task_id, last_frame) with a preview.
+    api "dashscope": Alibaba's task API (HappyWan); else ModelArk's (Seedance)."""
+    dashscope = api == "dashscope"
+    submit = f"{API}/api/v1/services/aigc/video-generation/video-synthesis" if dashscope else f"{VIDEO_BASE}/contents/generations/tasks"
+    status, out = _request("POST", submit, key, body, timeout=600)
+    task_id = (out.get("output") or {}).get("task_id") if dashscope else out.get("id")
+    if status != 200 or not task_id:
         raise RuntimeError(f"Submit failed ({status}): {json.dumps(out)}")
-    task_id = out["id"]
     print(f"[HaryAI {label}] task {task_id} submitted")
 
     # Poll every 10 s. Dropped connections, 429 and 5xx are retried: the task keeps running.
@@ -163,13 +177,16 @@ def _run_task(key, body, label):
             _interrupted()
             time.sleep(1)
         try:
-            status, task = _request("GET", f"{VIDEO_BASE}/contents/generations/tasks/{task_id}", key)
+            query = f"{API}/api/v1/tasks/{task_id}" if dashscope else f"{VIDEO_BASE}/contents/generations/tasks/{task_id}"
+            status, task = _request("GET", query, key)
         except (urllib.error.URLError, OSError, TimeoutError):
             continue
         if status == 429 or status >= 500:
             continue
         if status != 200:
             raise RuntimeError(f"Query failed ({status}): {json.dumps(task)}")
+        if dashscope:
+            task = _dashscope_task(task)
         if task.get("status") == "failed":
             # Failed and moderated tasks are refunded in full.
             raise RuntimeError(f"Video task failed: {json.dumps(task.get('error'))}. Change the prompt or references and run again.")
@@ -224,6 +241,7 @@ class HaryAIVideo:
     @classmethod
     def INPUT_TYPES(cls):
         longest = max(m["seconds"][1] for m in VIDEO.values())
+        shortest = min(m["seconds"][0] for m in VIDEO.values())
         return {
             "required": {
                 "prompt": ("STRING", {"multiline": True, "default": "",
@@ -231,7 +249,7 @@ class HaryAIVideo:
                 "model": (list(VIDEO), {"tooltip": "Unlock: the same model with fewer content limits (for example real people's faces), at a smaller discount."}),
                 "resolution": (RESOLUTIONS, {"default": "720p", "tooltip": "Flash, Fast and mini models have 480p and 720p only."}),
                 "ratio": (RATIOS, {"default": "16:9"}),
-                "duration": ("INT", {"default": 5, "min": 4, "max": longest, "step": 1, "tooltip": "Seconds. Billed per second of output."}),
+                "duration": ("INT", {"default": 5, "min": shortest, "max": longest, "step": 1, "tooltip": "Seconds. Billed per second of output."}),
                 "generate_audio": ("BOOLEAN", {"default": False}),
                 "draft": ("BOOLEAN", {"default": False, "tooltip": "Models with draft mode: a 480p draft at the 480p price, whatever resolution says. If you like it, connect task_id to HaryAI Video Draft to Final for the 1080p video."}),
                 "seed": _seed(),
@@ -241,9 +259,9 @@ class HaryAIVideo:
                 "first_frame": ("IMAGE", {"tooltip": "Image to video: the clip starts from this frame."}),
                 "last_frame": ("IMAGE", {"tooltip": "Used together with first_frame."}),
                 "reference_images": ("IMAGE", {"tooltip": "A batch of images that keep a character or product. Not together with first/last frame."}),
-                **{f"reference_video_{i}": ("VIDEO", {"tooltip": "A video to follow for motion, camera or style, or to edit or extend: 2 s or longer, at least 480p. Reference videos together up to 30 s (15 s on Seedance 2.0); billed as input seconds."})
+                **{f"reference_video_{i}": ("VIDEO", {"tooltip": "A video to follow for motion, camera or style, or to edit or extend: 2 s or longer, at least 480p. Reference videos together up to the model's limit (30 s on Seedance 2.5, 15 s on 2.0, 45 s on HappyWan); billed as input seconds."})
                    for i in (1, 2, 3)},
-                **{f"reference_audio_{i}": ("AUDIO", {"tooltip": "Music or a voice to follow: 2 s or longer, all reference audio together up to 30 s (15 s on Seedance 2.0)."})
+                **{f"reference_audio_{i}": ("AUDIO", {"tooltip": "Music or a voice to follow: 2 s or longer, all reference audio together up to the model's limit (30 s on Seedance 2.5, 15 s on 2.0, 45 s on HappyWan)."})
                    for i in (1, 2, 3)},
             },
         }
@@ -308,6 +326,15 @@ class HaryAIVideo:
                                 "role": f"reference_{kind}"})
         if size > REF_MAX_BYTES:
             raise ValueError(f"The reference videos and audio add up to {size / 2**20:.0f} MB; keep them under {REF_MAX_BYTES // 2**20} MB (shorter or smaller clips).")
+
+        if m.get("api") == "dashscope":
+            # Alibaba's own format (HappyWan): media in input, settings in parameters.
+            media = [{"type": item["role"], "url": item[item["type"]]["url"]} for item in content[1:]]
+            frames_set = any(x["type"] in ("first_frame", "last_frame") for x in media)
+            body = {"model": m["id"], "input": {"prompt": prompt, **({"media": media} if media else {})},
+                    "parameters": {"duration": duration, "resolution": resolution.upper(),
+                                   "ratio": "adaptive" if frames_set else ratio, "audio": generate_audio}}
+            return _run_task(key, body, "Video", "dashscope")
 
         # Always send duration: without it the longest clip is held from the balance.
         body = {"model": m["id"], "content": content, "duration": duration,
@@ -468,7 +495,7 @@ NODE_CLASS_MAPPINGS = {
     "HaryAI_Chat": HaryAIChat,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
-    "HaryAI_Video": "HaryAI Video (Seedance)",
+    "HaryAI_Video": "HaryAI Video",
     "HaryAI_VideoDraftToFinal": "HaryAI Video Draft to Final",
     "HaryAI_Image": "HaryAI Image (Seedream, Nano Banana)",
     "HaryAI_Chat": "HaryAI Chat (DeepSeek)",

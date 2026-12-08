@@ -6,7 +6,7 @@ ComfyUI nodes for [HaryAI](https://haryai.com/en/seedance-2-5-comfyui?utm_source
 
 | Node | Category | What it does |
 |---|---|---|
-| HaryAI Video (Seedance) | HaryAI/video | Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini and Seedance 2.0 mini Unlock: text to video, first and last frame, reference images, videos and audio, sound and lip sync, draft mode. Outputs the VIDEO (previewed on the node), the task id and the last frame as an IMAGE |
+| HaryAI Video | HaryAI/video | Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock and HappyWan: text to video, first and last frame, reference images, videos and audio, sound and lip sync, draft mode. Outputs the VIDEO (previewed on the node), the task id and the last frame as an IMAGE |
 | HaryAI Video Draft to Final | HaryAI/video | The 1080p final of a draft, from its task id |
 | HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5, Nano Banana 2.1 and Nano Banana 2: text to image, reference images or an image to edit (up to 14). Outputs an IMAGE batch |
 | HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash, DeepSeek V4 Pro, MiniMax M4, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.5 and Claude Haiku 5.5: writes video prompts, storyboards and shot lists inside the workflow. Outputs the reply as text for any prompt input; DeepSeek V4.1 Flash, MiniMax M4, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.5 and Claude Haiku 5.5 can also look at images |
@@ -33,13 +33,13 @@ In ComfyUI open **Workflow → Browse Templates** and pick **comfyui-haryai**: t
 | Input | What it does |
 |---|---|
 | prompt | Subject, action, camera, light, style. Put spoken lines in quotes and turn on generate_audio. Refer to references as image 1, video 1, audio 1 |
-| model | Seedance 2.5 (480p, 720p, 1080p, 4 to 30 s), Seedance 2.5 Unlock (480p, 720p, 1080p, 4 to 30 s), Seedance 2.5 Flash (480p, 720p, 4 to 30 s), Seedance 2.5 Flash Unlock (480p, 720p, 4 to 30 s), Seedance 2.0 (480p, 720p, 1080p, 4 to 15 s), Seedance 2.0 Unlock (480p, 720p, 1080p, 4 to 15 s), Seedance 2.0 Fast (480p, 720p, 4 to 15 s), Seedance 2.0 Fast Unlock (480p, 720p, 4 to 15 s), Seedance 2.0 mini (480p, 720p, 4 to 15 s) and Seedance 2.0 mini Unlock (480p, 720p, 4 to 15 s). Unlock: the same model with fewer content limits, at a smaller discount |
+| model | Seedance 2.5 (480p, 720p, 1080p, 4 to 30 s), Seedance 2.5 Unlock (480p, 720p, 1080p, 4 to 30 s), Seedance 2.5 Flash (480p, 720p, 4 to 30 s), Seedance 2.5 Flash Unlock (480p, 720p, 4 to 30 s), Seedance 2.0 (480p, 720p, 1080p, 4 to 15 s), Seedance 2.0 Unlock (480p, 720p, 1080p, 4 to 15 s), Seedance 2.0 Fast (480p, 720p, 4 to 15 s), Seedance 2.0 Fast Unlock (480p, 720p, 4 to 15 s), Seedance 2.0 mini (480p, 720p, 4 to 15 s), Seedance 2.0 mini Unlock (480p, 720p, 4 to 15 s) and HappyWan (480p, 720p, 1080p, 2 to 45 s). Unlock: the same model with fewer content limits, at a smaller discount |
 | resolution, ratio, duration | Billed per second of output |
 | generate_audio | Sound and speech |
 | draft | Seedance 2.5 and Seedance 2.5 Unlock: a 480p draft at the 480p price. Connect task_id to Draft to Final for the 1080p video |
 | seed | Change it to run again with the same inputs. ComfyUI reuses a cached result otherwise. Not sent to the model |
 | first_frame, last_frame | Image to video |
-| reference_images | A batch of images that keep a character or product (Seedance 2.5 30, Seedance 2.5 Unlock 30, Seedance 2.5 Flash 10, Seedance 2.5 Flash Unlock 10, Seedance 2.0 9, Seedance 2.0 Unlock 9, Seedance 2.0 Fast 9, Seedance 2.0 Fast Unlock 9, Seedance 2.0 mini 9, Seedance 2.0 mini Unlock 9) |
+| reference_images | A batch of images that keep a character or product (Seedance 2.5 30, Seedance 2.5 Unlock 30, Seedance 2.5 Flash 10, Seedance 2.5 Flash Unlock 10, Seedance 2.0 9, Seedance 2.0 Unlock 9, Seedance 2.0 Fast 9, Seedance 2.0 Fast Unlock 9, Seedance 2.0 mini 9, Seedance 2.0 mini Unlock 9, HappyWan 50) |
 | reference_video_1 to 3 | Videos to follow or to edit or extend: each 2 s or longer and at least 480p, together up to 30 s, billed as input seconds |
 | reference_audio_1 to 3 | Music or a voice: each 2 s or longer, together up to 30 s |
 
@@ -74,4 +74,4 @@ From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedanc
 - [n8n-nodes-haryai](https://github.com/haryai-com/n8n-nodes-haryai): the same in n8n
 - API reference: [video](https://haryai.com/docs/video.md), [images](https://haryai.com/docs/image.md), [chat](https://haryai.com/docs/api.md)
 
-MIT. Prices as of 2026-12-05.
+MIT. Prices as of 2026-12-08.

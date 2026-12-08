@@ -6,7 +6,7 @@
 
 | 节点 | 分类 | 作用 |
 |---|---|---|
-| HaryAI Video (Seedance) | HaryAI/video | Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock：文生视频、首尾帧、参考图、参考视频和参考音频、生成声音和对口型、草稿模式。输出 VIDEO（节点上直接预览）、任务 id，以及最后一帧的 IMAGE |
+| HaryAI Video | HaryAI/video | Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、HappyWan：文生视频、首尾帧、参考图、参考视频和参考音频、生成声音和对口型、草稿模式。输出 VIDEO（节点上直接预览）、任务 id，以及最后一帧的 IMAGE |
 | HaryAI Video Draft to Final | HaryAI/video | 用草稿的任务 id 出 1080p 成片 |
 | HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5、Nano Banana 2.1、Nano Banana 2：文生图，也可以放参考图或要修改的图（最多 14 张）。输出 IMAGE |
 | HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash、DeepSeek V4 Pro、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5：在工作流里写视频提示词、分镜和镜头表，回复以文本输出，可以接到任何提示词输入上。DeepSeek V4.1 Flash、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5 还能看图 |
@@ -33,13 +33,13 @@ git clone https://github.com/haryai-com/comfyui-haryai
 | 输入 | 作用 |
 |---|---|
 | prompt | 主体、动作、镜头、光线、风格。台词写在引号里，并打开 generate_audio。用 图片1、视频1、音频1 指代参考素材 |
-| model | Seedance 2.5（480p、720p、1080p，4 到 30 秒）、Seedance 2.5 Unlock（480p、720p、1080p，4 到 30 秒）、Seedance 2.5 Flash（480p、720p，4 到 30 秒）、Seedance 2.5 Flash Unlock（480p、720p，4 到 30 秒）、Seedance 2.0（480p、720p、1080p，4 到 15 秒）、Seedance 2.0 Unlock（480p、720p、1080p，4 到 15 秒）、Seedance 2.0 Fast（480p、720p，4 到 15 秒）、Seedance 2.0 Fast Unlock（480p、720p，4 到 15 秒）、Seedance 2.0 mini（480p、720p，4 到 15 秒）、Seedance 2.0 mini Unlock（480p、720p，4 到 15 秒）。Unlock 是同一个模型的内容限制更少的版本，折扣小一些 |
+| model | Seedance 2.5（480p、720p、1080p，4 到 30 秒）、Seedance 2.5 Unlock（480p、720p、1080p，4 到 30 秒）、Seedance 2.5 Flash（480p、720p，4 到 30 秒）、Seedance 2.5 Flash Unlock（480p、720p，4 到 30 秒）、Seedance 2.0（480p、720p、1080p，4 到 15 秒）、Seedance 2.0 Unlock（480p、720p、1080p，4 到 15 秒）、Seedance 2.0 Fast（480p、720p，4 到 15 秒）、Seedance 2.0 Fast Unlock（480p、720p，4 到 15 秒）、Seedance 2.0 mini（480p、720p，4 到 15 秒）、Seedance 2.0 mini Unlock（480p、720p，4 到 15 秒）、HappyWan（480p、720p、1080p，2 到 45 秒）。Unlock 是同一个模型的内容限制更少的版本，折扣小一些 |
 | resolution、ratio、duration | 按输出秒数计费 |
 | generate_audio | 生成声音和台词 |
 | draft | Seedance 2.5、Seedance 2.5 Unlock 支持：按 480p 的价格先出一版 480p 草稿，把 task_id 接到 Draft to Final 出 1080p |
 | seed | 输入不变但想重新生成时修改它。不修改的话 ComfyUI 会直接用缓存的结果。不会传给模型 |
 | first_frame、last_frame | 图生视频 |
-| reference_images | 一批保持角色或商品一致的参考图（Seedance 2.5 最多 30 张、Seedance 2.5 Unlock 最多 30 张、Seedance 2.5 Flash 最多 10 张、Seedance 2.5 Flash Unlock 最多 10 张、Seedance 2.0 最多 9 张、Seedance 2.0 Unlock 最多 9 张、Seedance 2.0 Fast 最多 9 张、Seedance 2.0 Fast Unlock 最多 9 张、Seedance 2.0 mini 最多 9 张、Seedance 2.0 mini Unlock 最多 9 张） |
+| reference_images | 一批保持角色或商品一致的参考图（Seedance 2.5 最多 30 张、Seedance 2.5 Unlock 最多 30 张、Seedance 2.5 Flash 最多 10 张、Seedance 2.5 Flash Unlock 最多 10 张、Seedance 2.0 最多 9 张、Seedance 2.0 Unlock 最多 9 张、Seedance 2.0 Fast 最多 9 张、Seedance 2.0 Fast Unlock 最多 9 张、Seedance 2.0 mini 最多 9 张、Seedance 2.0 mini Unlock 最多 9 张、HappyWan 最多 50 张） |
 | reference_video_1 到 3 | 要照着做、或者要修改、续写的视频：每段至少 2 秒、至少 480p，合计不超过 30 秒，按输入秒数计费 |
 | reference_audio_1 到 3 | 音乐或人声：每段至少 2 秒，合计不超过 30 秒 |
 
@@ -74,4 +74,4 @@ git clone https://github.com/haryai-com/comfyui-haryai
 - [n8n-nodes-haryai](https://github.com/haryai-com/n8n-nodes-haryai)：在 n8n 里用
 - 接口文档：[视频](https://haryai.com/docs/video.md)、[图片](https://haryai.com/docs/image.md)、[对话](https://haryai.com/docs/api.md)
 
-MIT 许可。价格截至 2026-12-05。
+MIT 许可。价格截至 2026-12-08。
