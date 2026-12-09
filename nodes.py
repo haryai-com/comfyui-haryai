@@ -219,13 +219,30 @@ def _pixel_size(ratio, size):
     return f"{r16(w)}x{r16(w * rh / rw)}"
 
 
-def _multipart(fields, files):
+# GPT-Image (dialect "openai", OpenAI's own Images API): about this many
+# pixels per size, no side over 3840 (OpenAI's image guide).
+OPENAI_PIXELS = {"1K": 1024 * 1024, "2K": 2048 * 2048, "4K": 3840 * 2160}
+
+
+def _openai_size(ratio, size):
+    """WIDTHxHEIGHT for GPT-Image, multiples of 16, no side over 3840."""
+    rw, rh = (int(x) for x in ratio.split(":"))
+    w = (OPENAI_PIXELS[size] * rw / rh) ** 0.5
+    h = w * rh / rw
+    over = max(w, h) / 3840
+    if over > 1:
+        w, h = w / over, h / over
+    r16 = lambda x: max(16, int(x // 16) * 16)
+    return f"{r16(w)}x{r16(h)}"
+
+
+def _multipart(fields, files, file_field="image"):
     boundary = uuid.uuid4().hex
     out = io.BytesIO()
     for name, value in fields.items():
         out.write(f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode())
     for i, data in enumerate(files):
-        out.write(f'--{boundary}\r\nContent-Disposition: form-data; name="image"; filename="ref-{i}.jpg"\r\n'
+        out.write(f'--{boundary}\r\nContent-Disposition: form-data; name="{file_field}"; filename="ref-{i}.jpg"\r\n'
                   f"Content-Type: image/jpeg\r\n\r\n".encode())
         out.write(data)
         out.write(b"\r\n")
@@ -385,7 +402,7 @@ class HaryAIImage:
                 "model": (list(IMAGE),),
                 "size": (IMAGE_SIZES, {"default": "1K", "tooltip": sizes}),
                 "ratio": (IMAGE_RATIOS, {"default": "1:1"}),
-                "count": ("INT", {"default": 1, "min": 1, "max": 4, "tooltip": "Images per run, for models sized in pixels (Seedream); the others make one."}),
+                "count": ("INT", {"default": 1, "min": 1, "max": 4, "tooltip": "Images per run, for Seedream and GPT-Image; the others make one."}),
                 "seed": _seed(),
             },
             "optional": {
@@ -416,6 +433,13 @@ class HaryAIImage:
             if images is not None:
                 body["image"] = [_data_uri(img) for img in images]
             status, out = _request("POST", f"{API}/v1/images/generations", key, body, timeout=300)
+        elif m["dialect"] == "openai":  # GPT-Image: pixels, quality, n; edits take image[] files
+            fields = {"model": m["id"], "prompt": prompt, "size": _openai_size(ratio, size), "quality": "high", "n": count}
+            if images is not None:
+                data, ctype = _multipart(fields, [_jpeg(img) for img in images], "image[]")
+                status, out = _request("POST", f"{API}/v1/images/edits", key, data, timeout=600, content_type=ctype)
+            else:
+                status, out = _request("POST", f"{API}/v1/images/generations", key, fields, timeout=600)
         elif images is not None:  # Nano Banana edits: multipart
             data, ctype = _multipart({"model": m["id"], "prompt": prompt, "aspect_ratio": ratio, "image_size": size},
                                      [_jpeg(img) for img in images])
