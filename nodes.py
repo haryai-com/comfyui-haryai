@@ -1,6 +1,6 @@
 """HaryAI's models as ComfyUI nodes: video (Seedance, Volcengine / BytePlus
-ModelArk format), images (Seedream, Nano Banana, OpenAI images format) and
-chat (DeepSeek, OpenAI chat completions).
+ModelArk format), images (Seedream, Nano Banana, GPT-Image, OpenAI images format) and
+chat (DeepSeek, Claude, GPT, MiniMax, OpenAI chat completions).
 
 Standard library plus what ComfyUI ships (torch, numpy, PIL, av). The key is
 the node's api_key field (saved inside the workflow file). The models and
@@ -521,6 +521,6 @@ NODE_CLASS_MAPPINGS = {
 NODE_DISPLAY_NAME_MAPPINGS = {
     "HaryAI_Video": "HaryAI Video",
     "HaryAI_VideoDraftToFinal": "HaryAI Video Draft to Final",
-    "HaryAI_Image": "HaryAI Image (Seedream, Nano Banana)",
-    "HaryAI_Chat": "HaryAI Chat (DeepSeek)",
+    "HaryAI_Image": "HaryAI Image (Seedream, Nano Banana, GPT-Image)",
+    "HaryAI_Chat": "HaryAI Chat (DeepSeek, Claude, GPT, MiniMax)",
 }
