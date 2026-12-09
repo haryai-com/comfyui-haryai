@@ -8,7 +8,7 @@ ComfyUI nodes for [HaryAI](https://haryai.com/en/seedance-2-5-comfyui?utm_source
 |---|---|---|
 | HaryAI Video | HaryAI/video | Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock and HappyWan: text to video, first and last frame, reference images, videos and audio, sound and lip sync, draft mode. Outputs the VIDEO (previewed on the node), the task id and the last frame as an IMAGE |
 | HaryAI Video Draft to Final | HaryAI/video | The 1080p final of a draft, from its task id |
-| HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5, Nano Banana 2.1, Nano Banana 2, GPT-Image 2.6 Sunburst and GPT-Image 2.6 Flare: text to image, reference images or an image to edit (up to 14). Outputs an IMAGE batch |
+| HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5, Nano Banana 3, Nano Banana 2.1, Nano Banana 2, GPT-Image 2.6 Sunburst and GPT-Image 2.6 Flare: text to image, reference images or an image to edit (up to 14). Outputs an IMAGE batch |
 | HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash, DeepSeek V4 Pro, MiniMax M4, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra and GPT-6 Luna: writes video prompts, storyboards and shot lists inside the workflow. Outputs the reply as text for any prompt input; DeepSeek V4.1 Flash, MiniMax M4, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.2 Astra, GPT-6.1 Terra and GPT-6 Luna can also look at images |
 
 ## Install

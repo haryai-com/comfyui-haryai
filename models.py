@@ -19,6 +19,7 @@ VIDEO = {
 
 IMAGE = {
     "Seedream 5.5": {"id": "dola-seedream-5-5-261028", "sizes": ["1K", "1.5K", "2K"], "dialect": "size"},
+    "Nano Banana 3": {"id": "gemini-nano-banana-3", "sizes": ["1K", "2K", "4K"], "dialect": "aspect"},
     "Nano Banana 2.1": {"id": "gemini-nano-banana-2.1", "sizes": ["1K", "2K", "4K"], "dialect": "aspect"},
     "Nano Banana 2": {"id": "gemini-3.1-flash-image", "sizes": ["1K", "2K", "4K"], "dialect": "aspect"},
     "GPT-Image 2.6 Sunburst": {"id": "gpt-image-2.6-sunburst", "sizes": ["1K", "2K", "4K"], "dialect": "openai"},

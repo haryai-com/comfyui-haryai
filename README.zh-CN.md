@@ -8,7 +8,7 @@
 |---|---|---|
 | HaryAI Video | HaryAI/video | Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、HappyWan：文生视频、首尾帧、参考图、参考视频和参考音频、生成声音和对口型、草稿模式。输出 VIDEO（节点上直接预览）、任务 id，以及最后一帧的 IMAGE |
 | HaryAI Video Draft to Final | HaryAI/video | 用草稿的任务 id 出 1080p 成片 |
-| HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5、Nano Banana 2.1、Nano Banana 2、GPT-Image 2.6 Sunburst、GPT-Image 2.6 Flare：文生图，也可以放参考图或要修改的图（最多 14 张）。输出 IMAGE |
+| HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5、Nano Banana 3、Nano Banana 2.1、Nano Banana 2、GPT-Image 2.6 Sunburst、GPT-Image 2.6 Flare：文生图，也可以放参考图或要修改的图（最多 14 张）。输出 IMAGE |
 | HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash、DeepSeek V4 Pro、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna：在工作流里写视频提示词、分镜和镜头表，回复以文本输出，可以接到任何提示词输入上。DeepSeek V4.1 Flash、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna 还能看图 |
 
 ## 安装
