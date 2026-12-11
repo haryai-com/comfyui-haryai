@@ -74,4 +74,4 @@ git clone https://github.com/haryai-com/comfyui-haryai
 - [n8n-nodes-haryai](https://github.com/haryai-com/n8n-nodes-haryai)：在 n8n 里用
 - 接口文档：[视频](https://haryai.com/docs/video.md)、[图片](https://haryai.com/docs/image.md)、[对话](https://haryai.com/docs/api.md)
 
-MIT 许可。价格截至 2026-12-09。
+MIT 许可。价格截至 2026-12-11。

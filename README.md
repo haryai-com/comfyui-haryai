@@ -74,4 +74,4 @@ From your HaryAI balance. Video per second: Seedance 2.5 at 720p $0.203, Seedanc
 - [n8n-nodes-haryai](https://github.com/haryai-com/n8n-nodes-haryai): the same in n8n
 - API reference: [video](https://haryai.com/docs/video.md), [images](https://haryai.com/docs/image.md), [chat](https://haryai.com/docs/api.md)
 
-MIT. Prices as of 2026-12-09.
+MIT. Prices as of 2026-12-11.
