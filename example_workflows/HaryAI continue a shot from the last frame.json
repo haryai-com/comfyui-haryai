@@ -85,7 +85,7 @@
       "properties": {
         "Node name for S&R": "HaryAI_Video",
         "cnr_id": "comfyui-haryai",
-        "ver": "1.0.1"
+        "ver": "1.3.0"
       },
       "widgets_values": [
         "A cyclist rides along a coastal road at golden hour, tracking shot from the side.",
@@ -181,7 +181,7 @@
       "properties": {
         "Node name for S&R": "HaryAI_Video",
         "cnr_id": "comfyui-haryai",
-        "ver": "1.0.1"
+        "ver": "1.3.0"
       },
       "widgets_values": [
         "The cyclist stops at a lookout and takes off the helmet, the camera circles slowly.",

@@ -1,17 +1,20 @@
 """HaryAI's models as ComfyUI nodes: video (Seedance, Volcengine / BytePlus
-ModelArk format), images (Seedream, Nano Banana, GPT-Image, OpenAI images format) and
-chat (DeepSeek, Claude, GPT, MiniMax, OpenAI chat completions).
+ModelArk format), images (Seedream, Nano Banana, GPT-Image, OpenAI images format),
+chat (DeepSeek, Claude, GPT, MiniMax, OpenAI chat completions) and audio (Seed
+Audio, ModelArk's synchronous content generation).
 
 Standard library plus what ComfyUI ships (torch, numpy, PIL, av). The key is
 the node's api_key field (saved inside the workflow file). The models and
 their limits are in models.py, generated from HaryAI's catalog. API reference:
-https://haryai.com/docs/video.md, https://haryai.com/docs/image.md and
-https://haryai.com/docs/api.md
+https://haryai.com/docs/video.md, https://haryai.com/docs/image.md,
+https://haryai.com/docs/api.md and https://haryai.com/docs/audio.md
 """
 import base64
 import io
 import json
 import os
+import socket
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -24,9 +27,10 @@ from PIL import Image
 
 import folder_paths
 
-from .models import CHAT, IMAGE, VIDEO
+from .models import AUDIO, CHAT, IMAGE, VIDEO
 
-API = "https://api.haryai.com"
+# HARYAI_API_BASE: another gateway (a local mock while testing).
+API = os.environ.get("HARYAI_API_BASE", "https://api.haryai.com").rstrip("/")
 VIDEO_BASE = API + "/api/v3"
 NO_KEY = "Fill in api_key with your HaryAI key from https://haryai.com/en/dashboard"
 KEY_TIP = "Your HaryAI key. It is saved in the workflow file: clear it before you share one."
@@ -511,16 +515,370 @@ class HaryAIChat:
         return (text.strip(),)
 
 
+# ── Audio (Seed Audio) ────────────────────────────────────────────────────────
+# ModelArk's synchronous POST /api/v3/contents/generations: one request does
+# one task, set by the roles of its content items, and answers when it's done
+# (ten seconds to a few minutes; a dubbing takes about as long as the video).
+# Billed per second of generated audio by task; a failed or moderated request
+# isn't. https://haryai.com/docs/audio.md
+
+AUDIO_TIMEOUT = 1800  # seconds without a byte from the gateway
+AUDIO_TIP = "Stopping the queue doesn't stop a request already sent: it finishes and is charged."
+# Reference voices: 2 to 30 s each, at most 180 s together. A clip to split:
+# 2 to 360 s. Audio goes inline as WAV and the request may be at most 60 MB,
+# so a long clip is sent in mono, then at a lower rate, to fit.
+VOICE_SECONDS, VOICES_TOTAL = (2, 30), 180
+SEPARATE_SECONDS = (2, 360)
+AUDIO_MAX_BYTES = 40 * 1024 * 1024
+# A video: 4 to 360 s, 360p to 1080p (172,800 to 2,086,876 pixels), 12 to 60
+# fps. It goes inline and the gateway hosts it; keep it under 90 MB.
+AUDIO_VIDEO_SECONDS = (4, 360)
+AUDIO_VIDEO_PIXELS = (172_800, 2_086_876)
+AUDIO_VIDEO_MAX_BYTES = 90 * 1024 * 1024
+# A reference image: 300 to 6000 px a side, ratio 0.4 to 2.5.
+AUDIO_IMAGE_SIDE, AUDIO_IMAGE_RATIO = (300, 6000), (0.4, 2.5)
+ENHANCE = ["off", "low", "medium", "high"]
+
+
+def _wav_from(waveform, rate):
+    """(channels, n) float samples as 16-bit WAV bytes."""
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(waveform.shape[0])
+        w.setsampwidth(2)
+        w.setframerate(rate)
+        w.writeframes((waveform.T * 32767).astype("<i2").tobytes())
+    return buf.getvalue()
+
+
+def _audio_wav(audio, what, seconds):
+    """A ComfyUI AUDIO as WAV bytes within the size limit, its length checked."""
+    rate = int(audio["sample_rate"])
+    samples = audio["waveform"][0].cpu().float().clamp(-1, 1)  # (channels, n)
+    length = samples.shape[-1] / rate
+    if not seconds[0] <= length <= seconds[1]:
+        raise ValueError(f"{what} is {length:.1f} s; it needs {seconds[0]} to {seconds[1]} s.")
+    if samples.shape[0] * samples.shape[-1] * 2 > AUDIO_MAX_BYTES:
+        samples = samples.mean(0, keepdim=True)
+    if samples.shape[-1] * 2 > AUDIO_MAX_BYTES:
+        import torchaudio
+        rate, samples = 24000, torchaudio.functional.resample(samples, rate, 24000)
+    return _wav_from(samples.numpy(), rate), length
+
+
+def _audio_data_url(data):
+    return "data:audio/wav;base64," + base64.b64encode(data).decode()
+
+
+def _audio_video_url(video):
+    """A ComfyUI VIDEO as an MP4 data URL, checked against Seed Audio's limits. Returns (url, seconds)."""
+    try:
+        seconds = float(video.get_duration())
+        w, h = video.get_dimensions()
+    except Exception as e:
+        raise ValueError(f"Can't read the video's length or size ({e}). Re-export it as MP4 (H.264) and try again.")
+    if not AUDIO_VIDEO_SECONDS[0] <= seconds <= AUDIO_VIDEO_SECONDS[1]:
+        raise ValueError(f"The video is {seconds:.1f} s; it needs {AUDIO_VIDEO_SECONDS[0]} to {AUDIO_VIDEO_SECONDS[1]} s.")
+    if not AUDIO_VIDEO_PIXELS[0] <= w * h <= AUDIO_VIDEO_PIXELS[1]:
+        raise ValueError(f"The video is {w}x{h}; it needs 360p to 1080p.")
+    if not 0.4 <= w / h <= 2.5:
+        raise ValueError(f"The video is {w}x{h}; its width over height needs to be 0.4 to 2.5.")
+    from comfy_api.util import VideoCodec, VideoContainer
+    buf = io.BytesIO()
+    try:
+        video.save_to(buf, format=VideoContainer.MP4, codec=VideoCodec.H264)
+    except Exception as e:
+        raise ValueError(f"The video can't be saved as MP4 ({e}). Re-export it as MP4 (H.264).")
+    if buf.tell() > AUDIO_VIDEO_MAX_BYTES:
+        raise ValueError(f"The video is {buf.tell() / 2**20:.0f} MB as MP4; keep it under {AUDIO_VIDEO_MAX_BYTES // 2**20} MB (shorter or smaller).")
+    return "data:video/mp4;base64," + base64.b64encode(buf.getvalue()).decode(), seconds
+
+
+def _audio_image_url(image):
+    h, w = image.shape[0], image.shape[1]
+    if not (AUDIO_IMAGE_SIDE[0] <= min(w, h) and max(w, h) <= AUDIO_IMAGE_SIDE[1]):
+        raise ValueError(f"The image is {w}x{h}; each side needs {AUDIO_IMAGE_SIDE[0]} to {AUDIO_IMAGE_SIDE[1]} px.")
+    if not AUDIO_IMAGE_RATIO[0] <= w / h <= AUDIO_IMAGE_RATIO[1]:
+        raise ValueError(f"The image is {w}x{h}; its width over height needs to be 0.4 to 2.5.")
+    return _data_uri(image)
+
+
+def _post_audio(key, body, label):
+    """Send one Seed Audio request and wait for its answer (the gateway keeps
+    the connection open; it may send spaces before the JSON)."""
+    done = {}
+
+    def go():
+        try:
+            done["answer"] = _request("POST", f"{API}/api/v3/contents/generations", key, body, timeout=AUDIO_TIMEOUT)
+        except Exception as e:  # noqa: BLE001 - reported below
+            done["error"] = e
+
+    print(f"[HaryAI {label}] sent; it answers in ten seconds to a few minutes")
+    worker = threading.Thread(target=go, daemon=True)
+    worker.start()
+    while worker.is_alive():
+        worker.join(1)
+        _interrupted()
+    if "error" in done:
+        e = done["error"]
+        # Only a failed lookup or a refused connection means nothing went out;
+        # urllib wraps later failures in URLError too.
+        if isinstance(e, urllib.error.URLError) and isinstance(e.reason, (socket.gaierror, ConnectionRefusedError)):
+            raise RuntimeError(f"Couldn't reach HaryAI ({e.reason}); nothing was sent. Run again.")
+        raise RuntimeError(f"The connection dropped while HaryAI was working ({e}). The request may have been charged: check usage on https://haryai.com/en/dashboard before running again.")
+    status, out = done["answer"]
+    err = out.get("error") if isinstance(out, dict) else None
+    if status != 200 or err or not (out.get("content") or {}).get("audios"):
+        msg = (err or {}).get("message") if isinstance(err, dict) else err
+        raise RuntimeError(f"Audio request failed ({status}): {(msg or json.dumps(out)).rstrip('.')}. A failed request isn't charged.")
+    return out
+
+
+def _fetch(url, path):
+    """Links last 24 hours: save every output at once."""
+    for attempt in range(5):
+        try:
+            urllib.request.urlretrieve(url, path)
+            return path
+        except (urllib.error.URLError, OSError):
+            if attempt == 4:
+                raise
+            time.sleep(3)
+
+
+def _audio_tensor(path):
+    """An audio file as a ComfyUI AUDIO."""
+    import av
+    chunks, rate, layout = [], None, None
+    with av.open(path) as c:
+        stream = c.streams.audio[0]
+        rate = stream.rate
+        layout = "mono" if stream.channels == 1 else "stereo"
+        resampler = av.AudioResampler(format="fltp", layout=layout, rate=rate)
+        for frame in c.decode(stream):
+            for out in resampler.resample(frame):
+                chunks.append(out.to_ndarray())
+        for out in resampler.resample(None):
+            chunks.append(out.to_ndarray())
+    samples = np.concatenate(chunks, axis=1) if chunks else np.zeros((1, 0), dtype=np.float32)
+    return {"waveform": torch.from_numpy(samples.astype(np.float32))[None,], "sample_rate": rate}
+
+
+def _subtitles(items, folder, stem):
+    """The SRT text of an answer's subtitles (saved beside the audio)."""
+    for item in items or []:
+        if item.get("format") == "srt" and item.get("url"):
+            path = _fetch(item["url"], os.path.join(folder, f"{stem}.srt"))
+            with open(path, encoding="utf-8") as f:
+                return f.read()
+    return ""
+
+
+def _audio_outputs(out, ext):
+    """Save an answer's files in output/haryai. Returns (audio paths, video path or None, folder, request id)."""
+    folder = os.path.join(folder_paths.get_output_directory(), "haryai")
+    os.makedirs(folder, exist_ok=True)
+    rid = out.get("id") or uuid.uuid4().hex
+    content = out["content"]
+    audios = content["audios"]
+    paths = [_fetch(a["url"], os.path.join(folder, f"{rid}{'' if len(audios) == 1 else f'-{i + 1}'}.{ext}")) for i, a in enumerate(audios)]
+    video = content.get("video_url")
+    video = video.get("url") if isinstance(video, dict) else video
+    video_path = _fetch(video, os.path.join(folder, f"{rid}.mp4")) if video else None
+    usage = out.get("usage") or {}
+    print(f"[HaryAI Audio] saved {', '.join(paths + ([video_path] if video_path else []))}; billed {-(-int(usage.get('duration_ms') or 0) // 1000)} s")
+    return paths, video_path, folder, rid
+
+
+def _audio_preview(paths):
+    return {"audio": [{"filename": os.path.basename(p), "subfolder": "haryai", "type": "output"} for p in paths]}
+
+
+def _audio_model():
+    return (list(AUDIO), {"tooltip": "Unlock: the same model with fewer content limits; it fetches your files and stores its output outside mainland China."})
+
+
+class HaryAIAudio:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "prompt": ("STRING", {"multiline": True, "default": "",
+                                      "tooltip": "Write out every spoken line in quotes, with who says it (gender, age, voice), the emotion and pace, and any music or sound effects. Timing like [1.4s:7.4s] \"line\" sets when each line plays; the total length (up to 6 minutes) comes from the prompt. Refer to voices as @Audio 1, @Audio 2."}),
+                "model": _audio_model(),
+                "seed": _seed(),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": "", "tooltip": KEY_TIP}),
+                **{f"voice_{i}": ("AUDIO", {"tooltip": "A voice to speak with: 2 to 30 s, all voices together up to 180 s. Connected voices are @Audio 1, 2 … in this order."})
+                   for i in range(1, 7)},
+                "preset_voices": ("STRING", {"multiline": True, "default": "",
+                                             "tooltip": "Preset voice ids, one per line (for example zh_female_vv_uranus_bigtts), numbered after the connected voices. Lists: https://docs.byteplus.com/en/docs/byteplusvoice/tts-voice-list"}),
+                "image": ("IMAGE", {"tooltip": "One image to make the sound for. Not with voices or a video."}),
+                "video": ("VIDEO", {"tooltip": "A video to make the sound for (4 to 360 s, 360p to 1080p): the audio is as long as the video, and the video output has it. Voices may come with it."}),
+            },
+        }
+
+    RETURN_TYPES = ("AUDIO", "VIDEO", "STRING")
+    RETURN_NAMES = ("audio", "video", "subtitles")
+    OUTPUT_TOOLTIPS = ("The audio, also saved in output/haryai.", "With a video input: the video with the new sound. Empty otherwise.",
+                       "The spoken lines as SRT subtitles.")
+    OUTPUT_NODE = True
+    FUNCTION = "run"
+    CATEGORY = "HaryAI/audio"
+    DESCRIPTION = "Audio through HaryAI (https://haryai.com): " + ", ".join(AUDIO) + ". Speech, sound effects and music in one track from a prompt, with your own or preset voices, or the sound for an image or a video. " + AUDIO_TIP
+
+    def run(self, prompt, model, seed, api_key="", preset_voices="", image=None, video=None, **voices):
+        key = _key(api_key)
+        if not prompt.strip():
+            raise ValueError("The prompt is empty: write the lines to speak and the sound you want.")
+        m = AUDIO[model]
+        clips = [voices[f"voice_{i}"] for i in range(1, 7) if voices.get(f"voice_{i}") is not None]
+        presets = [line.strip() for line in preset_voices.splitlines() if line.strip()]
+        if len(clips) + len(presets) > m["references"]["audio"]:
+            raise ValueError(f"At most {m['references']['audio']} voices, connected and preset together.")
+        if image is not None and (clips or presets or video is not None):
+            raise ValueError("An image goes alone: disconnect the voices and the video, or the image.")
+        content = [{"type": "text", "text": prompt}]
+        total = 0.0
+        for i, clip in enumerate(clips, 1):
+            data, length = _audio_wav(clip, f"voice {i}", VOICE_SECONDS)
+            total += length
+            content.append({"type": "audio_url", "audio_url": {"url": _audio_data_url(data)}, "role": "reference_audio"})
+        if total > VOICES_TOTAL:
+            raise ValueError(f"The voices add up to {total:.0f} s; together they can be at most {VOICES_TOTAL} s.")
+        for p in presets:
+            content.append({"type": "audio_url", "audio_url": {"url": p if p.startswith("speaker://") else "speaker://" + p}, "role": "reference_audio"})
+        if image is not None:
+            content.append({"type": "image_url", "image_url": {"url": _audio_image_url(image[0])}, "role": "reference_image"})
+        if video is not None:
+            url, _ = _audio_video_url(video)
+            content.append({"type": "video_url", "video_url": {"url": url}, "role": "reference_video"})
+        body = {"model": m["id"], "content": content, "output_format": "wav",
+                "include": ["subtitles.srt"] + (["video_url"] if video is not None else [])}
+        out = _post_audio(key, body, "Audio")
+        paths, video_path, folder, rid = _audio_outputs(out, "wav")
+        subs = _subtitles(out["content"].get("subtitles"), folder, rid)
+        return {"ui": _audio_preview(paths),
+                "result": (_audio_tensor(paths[0]), _video_output(video_path) if video_path else None, subs)}
+
+
+class HaryAIDubVideo:
+    @classmethod
+    def INPUT_TYPES(cls):
+        languages = next(iter(AUDIO.values()))["dubbing"]
+        return {
+            "required": {
+                "video": ("VIDEO", {"tooltip": "A video with Chinese or English speech, 4 to 360 s, 360p to 1080p."}),
+                "model": _audio_model(),
+                "language": (languages, {"default": "en", "tooltip": "The language to dub into."}),
+                "dialogue_enhancement": (ENHANCE, {"default": "off", "tooltip": "How much to lower the background under the speech. No extra charge."}),
+                "seed": _seed(),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": "", "tooltip": KEY_TIP}),
+                "glossary": ("STRING", {"multiline": True, "default": "",
+                                        "tooltip": "One term per line, up to 20: source = target forces a translation (HaryAI = ハリーAI); a word alone is a name to hear right."}),
+            },
+        }
+
+    RETURN_TYPES = ("AUDIO", "VIDEO", "STRING", "STRING")
+    RETURN_NAMES = ("audio", "video", "subtitles", "source_subtitles")
+    OUTPUT_TOOLTIPS = ("The dubbed speech with the background, as long as the video.", "The video with the dubbed audio.",
+                       "SRT subtitles in the new language.", "SRT subtitles of the original speech.")
+    OUTPUT_NODE = True
+    FUNCTION = "run"
+    CATEGORY = "HaryAI/audio"
+    DESCRIPTION = "Dubs a Chinese or English video into another language through HaryAI (" + ", ".join(AUDIO) + "): translated speech in voices like the original, the background kept, subtitles in both languages. Billed per second of the video. " + AUDIO_TIP
+
+    def run(self, video, model, language, dialogue_enhancement, seed, api_key="", glossary=""):
+        key = _key(api_key)
+        m = AUDIO[model]
+        if language not in m["dubbing"]:
+            raise ValueError(f"{model} dubs into {', '.join(m['dubbing'])}.")
+        terms = []
+        for line in glossary.splitlines():
+            if not line.strip():
+                continue
+            source, _, target = line.partition("=")
+            source, target = source.strip(), target.strip()
+            if not source or len(source) > 50 or len(target) > 50:
+                raise ValueError(f"Glossary line \"{line.strip()}\": a term and its translation, each up to 50 characters.")
+            terms.append({"source": source, **({"target": target} if target else {})})
+        if len(terms) > 20:
+            raise ValueError("At most 20 glossary lines.")
+        url, _ = _audio_video_url(video)
+        config = {"target_language": language, "dialogue_enhancement": dialogue_enhancement, **({"glossaries": terms} if terms else {})}
+        body = {"model": m["id"], "content": [{"type": "video_url", "video_url": {"url": url}, "role": "dubbing_video"}],
+                "dubbing_config": config, "output_format": "wav",
+                "include": ["video_url", "subtitles.srt", "subtitles_source.srt"]}
+        out = _post_audio(key, body, "Dub")
+        paths, video_path, folder, rid = _audio_outputs(out, "wav")
+        subs = _subtitles(out["content"].get("subtitles"), folder, rid)
+        source = _subtitles(out["content"].get("subtitles_source"), folder, rid + "-source")
+        return {"ui": _audio_preview(paths),
+                "result": (_audio_tensor(paths[0]), _video_output(video_path) if video_path else None, subs, source)}
+
+
+class HaryAISeparateAudio:
+    @classmethod
+    def INPUT_TYPES(cls):
+        return {
+            "required": {
+                "audio": ("AUDIO", {"tooltip": "The audio to split, 2 to 360 s."}),
+                "prompt": ("STRING", {"multiline": True, "default": "Separate into two tracks: all voices, and the music and sound effects together.",
+                                      "tooltip": "Which tracks you want, up to 6: voices, sound effects, background music, or kinds put together in one track."}),
+                "model": _audio_model(),
+                "seed": _seed(),
+            },
+            "optional": {
+                "api_key": ("STRING", {"default": "", "tooltip": KEY_TIP}),
+            },
+        }
+
+    RETURN_TYPES = ("AUDIO",) * 6 + ("STRING",)
+    RETURN_NAMES = tuple(f"track_{i}" for i in range(1, 7)) + ("tracks",)
+    OUTPUT_TOOLTIPS = ("The tracks in the order the model returns them (see tracks); a track it didn't make is empty.",) * 6 + (
+        "One line per track: its number, kind (speaker, sfx, bgm or composite) and what it holds.",)
+    OUTPUT_NODE = True
+    FUNCTION = "run"
+    CATEGORY = "HaryAI/audio"
+    DESCRIPTION = "Splits audio into voices, sound effects and music through HaryAI (" + ", ".join(AUDIO) + "). Billed per second of every track it returns. " + AUDIO_TIP
+
+    def run(self, audio, prompt, model, seed, api_key=""):
+        key = _key(api_key)
+        if not prompt.strip():
+            raise ValueError("The prompt is empty: say which tracks you want.")
+        m = AUDIO[model]
+        data, _ = _audio_wav(audio, "The audio", SEPARATE_SECONDS)
+        body = {"model": m["id"], "output_format": "wav", "content": [
+            {"type": "text", "text": prompt},
+            {"type": "audio_url", "audio_url": {"url": _audio_data_url(data)}, "role": "separate_audio"}]}
+        out = _post_audio(key, body, "Separate")
+        paths, _, _, _ = _audio_outputs(out, "wav")
+        tracks = out["content"]["audios"]
+        lines = [f"{i}. {t.get('type') or 'track'}: {t.get('description') or ''}".rstrip(": ") for i, t in enumerate(tracks, 1)]
+        tensors = [_audio_tensor(p) for p in paths[:m["tracks"]]]
+        return {"ui": _audio_preview(paths), "result": tuple(tensors + [None] * (6 - len(tensors))) + ("\n".join(lines),)}
+
+
 # Keys differ from seedance-comfyui's (HaryAISeedance …), so both packages can be installed.
 NODE_CLASS_MAPPINGS = {
     "HaryAI_Video": HaryAIVideo,
     "HaryAI_VideoDraftToFinal": HaryAIVideoDraftToFinal,
     "HaryAI_Image": HaryAIImage,
     "HaryAI_Chat": HaryAIChat,
+    "HaryAI_Audio": HaryAIAudio,
+    "HaryAI_DubVideo": HaryAIDubVideo,
+    "HaryAI_SeparateAudio": HaryAISeparateAudio,
 }
 NODE_DISPLAY_NAME_MAPPINGS = {
     "HaryAI_Video": "HaryAI Video",
     "HaryAI_VideoDraftToFinal": "HaryAI Video Draft to Final",
     "HaryAI_Image": "HaryAI Image (Seedream, Nano Banana, GPT-Image)",
     "HaryAI_Chat": "HaryAI Chat (DeepSeek, Claude, GPT, MiniMax)",
+    "HaryAI_Audio": "HaryAI Audio (Seed Audio)",
+    "HaryAI_DubVideo": "HaryAI Dub Video",
+    "HaryAI_SeparateAudio": "HaryAI Separate Audio",
 }

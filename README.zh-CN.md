@@ -1,14 +1,17 @@
-# HaryAI 的 ComfyUI 节点：Seedance 视频、Seedream 和 Nano Banana 图片、DeepSeek 对话
+# HaryAI 的 ComfyUI 节点：Seedance 视频、Seedream 和 Nano Banana 图片、Seed Audio 音频、DeepSeek 对话
 
 [English](README.md)
 
-在 ComfyUI 里调用 [HaryAI](https://haryai.com/zh/seedance-2-5-comfyui?utm_source=github&utm_medium=readme&utm_campaign=comfyui-haryai) 的模型：字节的 Seedance 视频是官方价的 88 折，Seedream 5.5 是 8 折、Nano Banana 2.1 是 5 折，DeepSeek 对话是 45 折，费用都从 HaryAI 余额扣。不用开 BytePlus、Google 或 DeepSeek 账号，也不扣 Comfy 积分。ComfyUI 自带的 Seedance 节点按官方价的约 1.4 倍扣 Comfy 积分，同一个模型（Seedance 2.5 Unlock）在这里便宜 34%。
+在 ComfyUI 里调用 [HaryAI](https://haryai.com/zh/seedance-2-5-comfyui?utm_source=github&utm_medium=readme&utm_campaign=comfyui-haryai) 的模型：字节的 Seedance 视频是官方价的 88 折，Seedream 5.5 是 8 折、Nano Banana 2.1 是 5 折，Seed Audio（配音、音效和音乐、视频翻译配音、音轨分离）是 92 折，DeepSeek 对话是 45 折，费用都从 HaryAI 余额扣。不用开 BytePlus、Google 或 DeepSeek 账号，也不扣 Comfy 积分。ComfyUI 自带的 Seedance 节点按官方价的约 1.4 倍扣 Comfy 积分，同一个模型（Seedance 2.5 Unlock）在这里便宜 34%。
 
 | 节点 | 分类 | 作用 |
 |---|---|---|
 | HaryAI Video | HaryAI/video | Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、HappyWan：文生视频、首尾帧、参考图、参考视频和参考音频、生成声音和对口型、草稿模式。输出 VIDEO（节点上直接预览）、任务 id，以及最后一帧的 IMAGE |
 | HaryAI Video Draft to Final | HaryAI/video | 用草稿的任务 id 出 1080p 成片 |
 | HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5、Nano Banana 3、Nano Banana 2.1、Nano Banana 2、GPT-Image 2.6 Sunburst、GPT-Image 2.6 Flare：文生图，也可以放参考图或要修改的图（最多 14 张）。输出 IMAGE |
+| HaryAI Audio (Seed Audio) | HaryAI/audio | Seed Audio 1.5、Seed Audio 1.5 Unlock：按提示词把台词、音效和音乐生成在一条音轨里，可以用你自己的声音或预置音色，也可以给一张图或一段视频配声音（视频会连同新声音一起返回）。输出 AUDIO、VIDEO 和 SRT 字幕 |
+| HaryAI Dub Video | HaryAI/audio | 把中文或英文视频翻译配音成 30 种语言之一，保留背景声。输出配好的 AUDIO 和 VIDEO，以及两种语言的字幕 |
+| HaryAI Separate Audio | HaryAI/audio | 把一段音频拆成最多 6 条音轨（人声、音效、音乐，或几类合在一起）。每条音轨输出一个 AUDIO，另有一份各轨内容的说明 |
 | HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash、DeepSeek V4 Pro、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna：在工作流里写视频提示词、分镜和镜头表，回复以文本输出，可以接到任何提示词输入上。DeepSeek V4.1 Flash、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna 还能看图 |
 
 ## 安装
@@ -26,7 +29,7 @@ git clone https://github.com/haryai-com/comfyui-haryai
 
 ## 示例工作流
 
-在 ComfyUI 里打开 **Workflow → Browse Templates**，选择 **comfyui-haryai**。里面有：用 Flash 出 480p 文生视频、先让 DeepSeek 写提示词再生成视频、用首帧做图生视频、用参考图保持角色一致、先出草稿再出 1080p 成片，以及用上一段的最后一帧接着拍。运行前先填写 `api_key`。
+在 ComfyUI 里打开 **Workflow → Browse Templates**，选择 **comfyui-haryai**。里面有：用 Flash 出 480p 文生视频、先让 DeepSeek 写提示词再生成视频、用首帧做图生视频、用参考图保持角色一致、先出草稿再出 1080p 成片、用上一段的最后一帧接着拍、生成一段两人对话的音频、先出视频再给它配声音，以及把一段视频翻译配音成英文。运行前先填写 `api_key`。
 
 ## 视频节点的输入
 
@@ -45,6 +48,18 @@ git clone https://github.com/haryai-com/comfyui-haryai
 
 成片也会存到 `ComfyUI/output/haryai/<任务 id>.mp4`。
 
+## 音频节点的输入
+
+| 输入 | 作用 |
+|---|---|
+| prompt（HaryAI Audio） | 每句台词写在引号里，写明谁说、什么情绪，以及要什么音乐和音效。用 `[1.4s:7.4s] "台词"` 安排每句的时间；总长度由提示词决定，最长 6 分钟。用 @Audio 1、@Audio 2 指代声音 |
+| voice_1 到 6、preset_voices | 用来说话的声音：你自己的音频（每段 2 到 30 秒），以及预置音色 id，一行一个（[音色列表](https://www.volcengine.com/docs/6561/1257544)），合计最多 6 个 |
+| image、video | 给一张图配声音，或者给一段视频配声音（4 到 360 秒，360p 到 1080p）。图片不能和声音、视频一起用 |
+| language、dialogue_enhancement、glossary（HaryAI Dub Video） | 配音成哪种语言；说话时把背景声压低多少；术语表，每行一条 `原文 = 译文` |
+| prompt（HaryAI Separate Audio） | 要哪些音轨，例如「所有人声一条，音乐和音效合成一条」 |
+
+请求做完才返回：十几秒到几分钟，翻译配音的耗时和视频长度差不多。停止队列不会停掉已经发出的请求。文件存在 `ComfyUI/output/haryai/`。
+
 ## 对话节点的输入
 
 | 输入 | 作用 |
@@ -57,7 +72,7 @@ git clone https://github.com/haryai-com/comfyui-haryai
 
 ## 费用
 
-从 HaryAI 余额扣费。视频按秒：Seedance 2.5 720p 每秒 $0.203，Seedance 2.5 Flash 480p 每秒 $0.059。图片：Seedream 5.5 1K 每张 $0.016、Nano Banana 2.1 1K 每张 $0.0168。对话：DeepSeek V4.1 Flash 每百万输入 token $0.135，每百万输出 token $0.54，写一段提示词花不到一美分。失败或审核没过的请求不扣费。全部价格见 [价格页](https://haryai.com/zh/pricing?utm_source=github&utm_medium=readme&utm_campaign=comfyui-haryai)。
+从 HaryAI 余额扣费。视频按秒：Seedance 2.5 720p 每秒 $0.203，Seedance 2.5 Flash 480p 每秒 $0.059。图片：Seedream 5.5 1K 每张 $0.016、Nano Banana 2.1 1K 每张 $0.0168。音频按输出分钟：配音和音效 $0.139，给视频配声音 $0.832，翻译配音 $0.554，分离出的每条音轨 $0.048。对话：DeepSeek V4.1 Flash 每百万输入 token $0.135，每百万输出 token $0.54，写一段提示词花不到一美分。失败或审核没过的请求不扣费。全部价格见 [价格页](https://haryai.com/zh/pricing?utm_source=github&utm_medium=readme&utm_campaign=comfyui-haryai)。
 
 ## 常见问题
 
@@ -72,6 +87,7 @@ git clone https://github.com/haryai-com/comfyui-haryai
 - [seedance-2.5-api](https://github.com/haryai-com/seedance-2.5-api)：Seedance 的接口、curl 示例和常见问题
 - [nano-banana-api](https://github.com/haryai-com/nano-banana-api)：用 OpenAI 图片接口或 Gemini 原生格式调用 Nano Banana
 - [n8n-nodes-haryai](https://github.com/haryai-com/n8n-nodes-haryai)：在 n8n 里用
-- 接口文档：[视频](https://haryai.com/docs/video.md)、[图片](https://haryai.com/docs/image.md)、[对话](https://haryai.com/docs/api.md)
+- [seed-audio-skill](https://github.com/haryai-com/seed-audio-skill)：在 Claude Code 和 Codex 里用 Seed Audio
+- 接口文档：[视频](https://haryai.com/docs/video.md)、[图片](https://haryai.com/docs/image.md)、[音频](https://haryai.com/docs/audio.md)、[对话](https://haryai.com/docs/api.md)
 
-MIT 许可。价格截至 2026-12-11。
+MIT 许可。价格截至 2026-12-12。
