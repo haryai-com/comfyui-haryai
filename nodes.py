@@ -464,6 +464,10 @@ class HaryAIImage:
         return (torch.stack(tensors),)
 
 
+# Keep the display name stored by workflows saved before dated Flash releases.
+_CHAT_CHOICES = {**CHAT, "DeepSeek V4.1 Flash": next(v for v in CHAT.values() if v["id"] == "deepseek-flash")}
+
+
 class HaryAIChat:
     @classmethod
     def INPUT_TYPES(cls):
@@ -472,7 +476,7 @@ class HaryAIChat:
             "required": {
                 "prompt": ("STRING", {"multiline": True, "default": "",
                                       "tooltip": "What you want written: a video prompt from an idea, a storyboard, a shot list, dialogue."}),
-                "model": (list(CHAT),),
+                "model": (list(_CHAT_CHOICES),),
                 "system": ("STRING", {"multiline": True, "default": "",
                                       "tooltip": "Standing instructions, for example: Write one Seedance video prompt in English: subject, action, camera, light, style. Reply with the prompt only."}),
                 "temperature": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 2.0, "step": 0.1, "tooltip": "Lower is steadier, higher is more varied."}),
@@ -496,7 +500,7 @@ class HaryAIChat:
         key = _key(api_key)
         if not prompt.strip():
             raise ValueError("The prompt is empty.")
-        m = CHAT[model]
+        m = _CHAT_CHOICES[model]
         if images is not None and not m["reads_images"]:
             raise ValueError(f"{model} doesn't read images; use one that does or disconnect images.")
         content = prompt
