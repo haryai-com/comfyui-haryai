@@ -27,7 +27,7 @@ from PIL import Image
 
 import folder_paths
 
-from .models import AUDIO, CHAT, IMAGE, VIDEO
+from .models import AUDIO, CHAT, IMAGE, UNLOCK, VIDEO
 
 # HARYAI_API_BASE: another gateway (a local mock while testing).
 API = os.environ.get("HARYAI_API_BASE", "https://api.haryai.com").rstrip("/")
@@ -47,9 +47,7 @@ for _name, _m in VIDEO.items():
     if _m["resolutions"] != RESOLUTIONS:
         _LIMITED.setdefault(" and ".join(_m["resolutions"]), []).append(_name)
 RESOLUTION_TIP = " ".join(f"{', '.join(names)}: {res} only." for res, names in _LIMITED.items())
-FEWER_LIMITS = [name for name, m in VIDEO.items() if m.get("fewer_limits")]
-UNLOCK_TIP = ("Unlock models are separate models at a smaller discount."
-              + (f" With fewer content limits: {', '.join(FEWER_LIMITS)}." if FEWER_LIMITS else ""))
+UNLOCK_TIP = "Unlock: " + UNLOCK[0].lower() + UNLOCK[1:]
 RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]
 # Each reference video or audio clip is at least 2 s; each, and each kind
 # together, at most the model's references["seconds"] (2.5: 30, 2.0: 15);
