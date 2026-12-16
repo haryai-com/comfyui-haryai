@@ -42,7 +42,7 @@ In ComfyUI open **Workflow → Browse Templates** and pick **comfyui-haryai**: t
 | draft | Seedance 2.5, Seedance 2.5 Unlock, Kling 4.5 Preview and Kling 4.5 Preview Unlock: a 480p draft at the 480p price. Connect task_id to Draft to Final for the 1080p video |
 | seed | Change it to run again with the same inputs. ComfyUI reuses a cached result otherwise. Not sent to the model |
 | first_frame, last_frame | Image to video |
-| reference_images | A batch of images that keep a character or product (Seedance 2.5 30, Seedance 2.5 Unlock 30, Seedance 2.5 Flash 10, Seedance 2.5 Flash Unlock 10, Seedance 2.0 9, Seedance 2.0 Unlock 9, Seedance 2.0 Fast 9, Seedance 2.0 Fast Unlock 9, Seedance 2.0 mini 9, Seedance 2.0 mini Unlock 9, HappyWan 50, Kling 4.5 Preview 2, Kling 4.5 Preview Unlock 2) |
+| reference_images | A batch of images that keep a character or product (Seedance 2.5 30, Seedance 2.5 Unlock 30, Seedance 2.5 Flash 10, Seedance 2.5 Flash Unlock 10, Seedance 2.0 9, Seedance 2.0 Unlock 9, Seedance 2.0 Fast 9, Seedance 2.0 Fast Unlock 9, Seedance 2.0 mini 9, Seedance 2.0 mini Unlock 9, HappyWan 50, Kling 4.5 Preview 0, Kling 4.5 Preview Unlock 0) |
 | reference_video_1 to 3 | Videos to follow or to edit or extend: each 2 s or longer and at least 480p, together up to 30 s, billed as input seconds |
 | reference_audio_1 to 3 | Music or a voice: each 2 s or longer, together up to 30 s |
 

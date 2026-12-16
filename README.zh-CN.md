@@ -42,7 +42,7 @@ git clone https://github.com/haryai-com/comfyui-haryai
 | draft | Seedance 2.5、Seedance 2.5 Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock 支持：按 480p 的价格先出一版 480p 草稿，把 task_id 接到 Draft to Final 出 1080p |
 | seed | 输入不变但想重新生成时修改它。不修改的话 ComfyUI 会直接用缓存的结果。不会传给模型 |
 | first_frame、last_frame | 图生视频 |
-| reference_images | 一批保持角色或商品一致的参考图（Seedance 2.5 最多 30 张、Seedance 2.5 Unlock 最多 30 张、Seedance 2.5 Flash 最多 10 张、Seedance 2.5 Flash Unlock 最多 10 张、Seedance 2.0 最多 9 张、Seedance 2.0 Unlock 最多 9 张、Seedance 2.0 Fast 最多 9 张、Seedance 2.0 Fast Unlock 最多 9 张、Seedance 2.0 mini 最多 9 张、Seedance 2.0 mini Unlock 最多 9 张、HappyWan 最多 50 张、Kling 4.5 Preview 最多 2 张、Kling 4.5 Preview Unlock 最多 2 张） |
+| reference_images | 一批保持角色或商品一致的参考图（Seedance 2.5 最多 30 张、Seedance 2.5 Unlock 最多 30 张、Seedance 2.5 Flash 最多 10 张、Seedance 2.5 Flash Unlock 最多 10 张、Seedance 2.0 最多 9 张、Seedance 2.0 Unlock 最多 9 张、Seedance 2.0 Fast 最多 9 张、Seedance 2.0 Fast Unlock 最多 9 张、Seedance 2.0 mini 最多 9 张、Seedance 2.0 mini Unlock 最多 9 张、HappyWan 最多 50 张、Kling 4.5 Preview 最多 0 张、Kling 4.5 Preview Unlock 最多 0 张） |
 | reference_video_1 到 3 | 要照着做、或者要修改、续写的视频：每段至少 2 秒、至少 480p，合计不超过 30 秒，按输入秒数计费 |
 | reference_audio_1 到 3 | 音乐或人声：每段至少 2 秒，合计不超过 30 秒 |
 

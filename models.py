@@ -15,8 +15,8 @@ VIDEO = {
     "Seedance 2.0 mini": {"id": "doubao-seedance-2-0-mini-260615", "resolutions": ["480p", "720p"], "seconds": [4, 15], "references": {"image": 9, "video": 3, "audio": 3, "seconds": 15}, "draft": False, "api": "ark"},
     "Seedance 2.0 mini Unlock": {"id": "dreamina-seedance-2-0-mini-260615", "resolutions": ["480p", "720p"], "seconds": [4, 15], "references": {"image": 9, "video": 3, "audio": 3, "seconds": 15}, "draft": False, "api": "ark", "fewer_limits": True},
     "HappyWan": {"id": "happywan", "resolutions": ["480p", "720p", "1080p"], "seconds": [2, 45], "references": {"image": 50, "video": 10, "audio": 10, "seconds": 45}, "draft": False, "api": "dashscope"},
-    "Kling 4.5 Preview": {"id": "kling-4.5-preview-cn", "resolutions": ["480p", "1080p"], "seconds": [3, 45], "references": {"image": 2, "video": 0, "audio": 0, "seconds": 0}, "draft": True, "api": "ark", "audio": "always", "native_api": "kling"},
-    "Kling 4.5 Preview Unlock": {"id": "kling-4.5-preview", "resolutions": ["480p", "1080p"], "seconds": [3, 45], "references": {"image": 2, "video": 0, "audio": 0, "seconds": 0}, "draft": True, "api": "ark", "audio": "always", "native_api": "kling"},
+    "Kling 4.5 Preview": {"id": "kling-4.5-preview-cn", "resolutions": ["480p", "1080p"], "seconds": [3, 45], "references": {"image": 0, "video": 0, "audio": 0, "seconds": 0}, "draft": True, "api": "ark", "audio": "always"},
+    "Kling 4.5 Preview Unlock": {"id": "kling-4.5-preview", "resolutions": ["480p", "1080p"], "seconds": [3, 45], "references": {"image": 0, "video": 0, "audio": 0, "seconds": 0}, "draft": True, "api": "ark", "audio": "always"},
 }
 
 IMAGE = {

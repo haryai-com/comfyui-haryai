@@ -329,8 +329,8 @@ class HaryAIVideo:
             raise ValueError("Use either first_frame/last_frame or references (images, videos, audio), not both.")
         if last_frame is not None and first_frame is None:
             raise ValueError("last_frame needs first_frame.")
-        if m.get("native_api") and reference_images is not None:
-            raise ValueError(f"{model} takes a first and a last frame, not reference images: connect them to first_frame and last_frame.")
+        if reference_images is not None and not m["references"]["image"]:
+            raise ValueError(f"{model} takes no reference images, only a first and a last frame: connect them to first_frame and last_frame.")
         limits = m["references"]
         if reference_images is not None and reference_images.shape[0] > limits["image"]:
             raise ValueError(f"{model} takes at most {limits['image']} reference images.")
