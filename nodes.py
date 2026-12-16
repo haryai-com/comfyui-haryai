@@ -359,7 +359,7 @@ class HaryAIVideo:
 
         # Always send duration: without it the longest clip is held from the balance.
         body = {"model": m["id"], "content": content, "duration": duration,
-                "resolution": resolution, "ratio": ratio, "generate_audio": generate_audio}
+                "resolution": resolution, "ratio": ratio, "generate_audio": m.get("audio") == "always" or generate_audio}
         if draft:
             body["draft"] = True
         return _run_task(key, body, "Video")
