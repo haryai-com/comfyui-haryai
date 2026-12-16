@@ -38,6 +38,18 @@ SEED_TIP = "Change it to run again with the same inputs (ComfyUI reuses cached r
 
 RESOLUTIONS = [r for r in ("480p", "720p", "1080p") if any(r in m["resolutions"] for m in VIDEO.values())]
 DRAFT_MODELS = [name for name, m in VIDEO.items() if m["draft"]]
+# The default resolution: the highest one every model has, so a new node runs
+# whichever model is picked.
+DEFAULT_RESOLUTION = [r for r in RESOLUTIONS if all(r in m["resolutions"] for m in VIDEO.values())][-1]
+# Models that lack a resolution, grouped by what they have.
+_LIMITED = {}
+for _name, _m in VIDEO.items():
+    if _m["resolutions"] != RESOLUTIONS:
+        _LIMITED.setdefault(" and ".join(_m["resolutions"]), []).append(_name)
+RESOLUTION_TIP = " ".join(f"{', '.join(names)}: {res} only." for res, names in _LIMITED.items())
+FEWER_LIMITS = [name for name, m in VIDEO.items() if m.get("fewer_limits")]
+UNLOCK_TIP = ("Unlock models are separate models at a smaller discount."
+              + (f" With fewer content limits: {', '.join(FEWER_LIMITS)}." if FEWER_LIMITS else ""))
 RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]
 # Each reference video or audio clip is at least 2 s; each, and each kind
 # together, at most the model's references["seconds"] (2.5: 30, 2.0: 15);
@@ -267,8 +279,8 @@ class HaryAIVideo:
             "required": {
                 "prompt": ("STRING", {"multiline": True, "default": "",
                                       "tooltip": "Subject, action, camera, light, style. Spoken lines in quotes (turn on generate_audio). Refer to references as image 1, video 1, audio 1."}),
-                "model": (list(VIDEO), {"tooltip": "Unlock: the same model with fewer content limits (for example real people's faces), at a smaller discount."}),
-                "resolution": (RESOLUTIONS, {"default": "720p", "tooltip": "Flash, Fast and mini models have 480p and 720p only."}),
+                "model": (list(VIDEO), {"tooltip": UNLOCK_TIP}),
+                "resolution": (RESOLUTIONS, {"default": DEFAULT_RESOLUTION, "tooltip": RESOLUTION_TIP}),
                 "ratio": (RATIOS, {"default": "16:9"}),
                 "duration": ("INT", {"default": 5, "min": shortest, "max": longest, "step": 1, "tooltip": "Seconds. Billed per second of output."}),
                 "generate_audio": ("BOOLEAN", {"default": False}),
@@ -317,6 +329,8 @@ class HaryAIVideo:
             raise ValueError("Use either first_frame/last_frame or references (images, videos, audio), not both.")
         if last_frame is not None and first_frame is None:
             raise ValueError("last_frame needs first_frame.")
+        if m.get("native_api") and reference_images is not None:
+            raise ValueError(f"{model} takes a first and a last frame, not reference images: connect them to first_frame and last_frame.")
         limits = m["references"]
         if reference_images is not None and reference_images.shape[0] > limits["image"]:
             raise ValueError(f"{model} takes at most {limits['image']} reference images.")
