@@ -39,8 +39,10 @@ SEED_TIP = "Change it to run again with the same inputs (ComfyUI reuses cached r
 RESOLUTIONS = [r for r in ("480p", "720p", "1080p") if any(r in m["resolutions"] for m in VIDEO.values())]
 DRAFT_MODELS = [name for name, m in VIDEO.items() if m["draft"]]
 # The default resolution: the highest one every model has, so a new node runs
-# whichever model is picked.
-DEFAULT_RESOLUTION = [r for r in RESOLUTIONS if all(r in m["resolutions"] for m in VIDEO.values())][-1]
+# whichever model is picked; when no resolution is shared by all (Seedance 2.6
+# has no 480p, Kling no 720p), the lowest one the default model (the first) has.
+_SHARED = [r for r in RESOLUTIONS if all(r in m["resolutions"] for m in VIDEO.values())]
+DEFAULT_RESOLUTION = _SHARED[-1] if _SHARED else next(r for r in RESOLUTIONS if r in next(iter(VIDEO.values()))["resolutions"])
 # Models that lack a resolution, grouped by what they have.
 _LIMITED = {}
 for _name, _m in VIDEO.items():
