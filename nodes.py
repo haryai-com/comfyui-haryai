@@ -29,8 +29,7 @@ import folder_paths
 
 from .models import AUDIO, CHAT, IMAGE, UNLOCK, VIDEO
 
-# HARYAI_API_BASE: another gateway (a local mock while testing).
-API = os.environ.get("HARYAI_API_BASE", "https://api.haryai.com").rstrip("/")
+API = "https://api.haryai.com"
 VIDEO_BASE = API + "/api/v3"
 NO_KEY = "Fill in api_key with your HaryAI key from https://haryai.com/en/dashboard"
 KEY_TIP = "Your HaryAI key. It is saved in the workflow file: clear it before you share one."
