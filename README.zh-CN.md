@@ -12,7 +12,7 @@
 | HaryAI Audio (Seed Audio) | HaryAI/audio | Seed Audio 1.5、Seed Audio 1.5 Unlock：按提示词把台词、音效和音乐生成在一条音轨里，可以用你自己的声音或预置音色，也可以给一张图或一段视频配声音（视频会连同新声音一起返回）。输出 AUDIO、VIDEO 和 SRT 字幕 |
 | HaryAI Dub Video | HaryAI/audio | 把中文或英文视频翻译配音成 30 种语言之一，保留背景声。输出配好的 AUDIO 和 VIDEO，以及两种语言的字幕 |
 | HaryAI Separate Audio | HaryAI/audio | 把一段音频拆成最多 6 条音轨（人声、音效、音乐，或几类合在一起）。每条音轨输出一个 AUDIO，另有一份各轨内容的说明 |
-| HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash 1017、DeepSeek V4 Pro、DeepSeek V4.1 Flash 1214、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna：在工作流里写视频提示词、分镜和镜头表，回复以文本输出，可以接到任何提示词输入上。DeepSeek V4.1 Flash 1017、DeepSeek V4.1 Flash 1214、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna 还能看图 |
+| HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash 1017、DeepSeek V4 Pro、DeepSeek V4.1 Flash 1214、MiniMax M4、Claude Opus 5.6、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna：在工作流里写视频提示词、分镜和镜头表，回复以文本输出，可以接到任何提示词输入上。DeepSeek V4.1 Flash 1017、DeepSeek V4.1 Flash 1214、MiniMax M4、Claude Opus 5.6、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna 还能看图 |
 
 ## 安装
 
@@ -65,10 +65,10 @@ git clone https://github.com/haryai-com/comfyui-haryai
 | 输入 | 作用 |
 |---|---|
 | prompt | 要写的内容 |
-| model | DeepSeek V4.1 Flash 1017、DeepSeek V4 Pro、DeepSeek V4.1 Flash 1214、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna |
+| model | DeepSeek V4.1 Flash 1017、DeepSeek V4 Pro、DeepSeek V4.1 Flash 1214、MiniMax M4、Claude Opus 5.6、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna |
 | system | 固定的要求，例如「写一段 Seedance 视频提示词：主体、动作、镜头、光线、风格。只回复提示词。」 |
 | temperature、max_tokens | 回复的变化程度和最长长度。max_tokens 包括模型回答前的思考（常常超过 1000 token），所以设成几千 |
-| images | 让模型看的图片（DeepSeek V4.1 Flash 1017、DeepSeek V4.1 Flash 1214、MiniMax M4、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna） |
+| images | 让模型看的图片（DeepSeek V4.1 Flash 1017、DeepSeek V4.1 Flash 1214、MiniMax M4、Claude Opus 5.6、Claude Opus 5.5、Claude Fable 5.2、Claude Sonnet 5.6、Claude Sonnet 5.5、Claude Haiku 5.5、GPT-6.2 Sol、GPT-6.2 Astra、GPT-6.1 Terra、GPT-6 Luna） |
 
 ## 费用
 
