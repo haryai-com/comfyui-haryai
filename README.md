@@ -8,7 +8,7 @@ ComfyUI nodes for [HaryAI](https://haryai.com/en/seedance-2-5-comfyui?utm_source
 |---|---|---|
 | HaryAI Video | HaryAI/video | Seedance 2.6, Seedance 2.6 Unlock, Seedance 2.5, Seedance 2.5 Unlock, Seedance 2.5 Flash, Seedance 2.5 Flash Unlock, Seedance 2.0, Seedance 2.0 Unlock, Seedance 2.0 Fast, Seedance 2.0 Fast Unlock, Seedance 2.0 mini, Seedance 2.0 mini Unlock, HappyWan, HappyWan Unlock, Kling 4.5 Preview and Kling 4.5 Preview Unlock: text to video, first and last frame, reference images, videos and audio, sound and lip sync, draft mode. Outputs the VIDEO (previewed on the node), the task id and the last frame as an IMAGE |
 | HaryAI Video Draft to Final | HaryAI/video | The 1080p final of a draft, from its task id |
-| HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5, Nano Banana 3, Nano Banana 2.1, Nano Banana 2, GPT-Image 2.6 Sunburst and GPT-Image 2.6 Flare: text to image, reference images or an image to edit (up to 14, Seedream 10). Outputs an IMAGE batch |
+| HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5, Nano Banana 3, Nano Banana 2.1, Nano Banana 2, GPT-Image 2.6 Sunburst and GPT-Image 2.6 Flare: text to image, reference images or an image to edit (up to 14, Seedream 10, GPT-Image 16). Outputs an IMAGE batch |
 | HaryAI Audio (Seed Audio) | HaryAI/audio | Seed Audio 1.5 and Seed Audio 1.5 Unlock: speech, sound effects and music in one track from a prompt, with your own voices or preset ones, or the sound for an image or a video (the video comes back with it). Outputs AUDIO, the VIDEO and SRT subtitles |
 | HaryAI Dub Video | HaryAI/audio | A Chinese or English video dubbed into one of 30 languages, the background kept. Outputs the dubbed AUDIO and VIDEO, and subtitles in both languages |
 | HaryAI Separate Audio | HaryAI/audio | Splits audio into up to 6 tracks (voices, sound effects, music, or kinds together). Outputs each track as AUDIO and a list of what each holds |
@@ -22,6 +22,8 @@ git clone https://github.com/haryai-com/comfyui-haryai
 ```
 
 Or in ComfyUI Manager, **Install via Git URL** with `https://github.com/haryai-com/comfyui-haryai`. No extra Python packages. Restart ComfyUI.
+
+When ComfyUI starts, the nodes read the current model list from `https://haryai.com/models.json` (no key is sent), so a new model shows after a restart, without an update. Offline, they use the list from the release.
 
 ## Key
 

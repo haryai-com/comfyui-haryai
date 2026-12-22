@@ -8,7 +8,7 @@
 |---|---|---|
 | HaryAI Video | HaryAI/video | Seedance 2.6、Seedance 2.6 Unlock、Seedance 2.5、Seedance 2.5 Unlock、Seedance 2.5 Flash、Seedance 2.5 Flash Unlock、Seedance 2.0、Seedance 2.0 Unlock、Seedance 2.0 Fast、Seedance 2.0 Fast Unlock、Seedance 2.0 mini、Seedance 2.0 mini Unlock、HappyWan、HappyWan Unlock、Kling 4.5 Preview、Kling 4.5 Preview Unlock：文生视频、首尾帧、参考图、参考视频和参考音频、生成声音和对口型、草稿模式。输出 VIDEO（节点上直接预览）、任务 id，以及最后一帧的 IMAGE |
 | HaryAI Video Draft to Final | HaryAI/video | 用草稿的任务 id 出 1080p 成片 |
-| HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5、Nano Banana 3、Nano Banana 2.1、Nano Banana 2、GPT-Image 2.6 Sunburst、GPT-Image 2.6 Flare：文生图，也可以放参考图或要修改的图（最多 14 张，Seedream 最多 10 张）。输出 IMAGE |
+| HaryAI Image (Seedream, Nano Banana) | HaryAI/image | Seedream 5.5、Nano Banana 3、Nano Banana 2.1、Nano Banana 2、GPT-Image 2.6 Sunburst、GPT-Image 2.6 Flare：文生图，也可以放参考图或要修改的图（最多 14 张，Seedream 10 张，GPT-Image 16 张）。输出 IMAGE |
 | HaryAI Audio (Seed Audio) | HaryAI/audio | Seed Audio 1.5、Seed Audio 1.5 Unlock：按提示词把台词、音效和音乐生成在一条音轨里，可以用你自己的声音或预置音色，也可以给一张图或一段视频配声音（视频会连同新声音一起返回）。输出 AUDIO、VIDEO 和 SRT 字幕 |
 | HaryAI Dub Video | HaryAI/audio | 把中文或英文视频翻译配音成 30 种语言之一，保留背景声。输出配好的 AUDIO 和 VIDEO，以及两种语言的字幕 |
 | HaryAI Separate Audio | HaryAI/audio | 把一段音频拆成最多 6 条音轨（人声、音效、音乐，或几类合在一起）。每条音轨输出一个 AUDIO，另有一份各轨内容的说明 |
@@ -22,6 +22,8 @@ git clone https://github.com/haryai-com/comfyui-haryai
 ```
 
 也可以在 ComfyUI Manager 里选 **Install via Git URL**，填写 `https://github.com/haryai-com/comfyui-haryai`。不需要额外安装 Python 包。安装后重启 ComfyUI。
+
+ComfyUI 启动时，节点会从 `https://haryai.com/models.json` 读取最新的模型列表（不会发送你的 key），所以有新模型时重启 ComfyUI 就能看到，不用更新插件。读不到时，用插件自带的列表。
 
 ## Key
 

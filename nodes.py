@@ -5,7 +5,7 @@ Audio, ModelArk's synchronous content generation).
 
 Standard library plus what ComfyUI ships (torch, numpy, PIL, av). The key is
 the node's api_key field (saved inside the workflow file). The models and
-their limits are in models.py, generated from HaryAI's catalog. API reference:
+their limits are in catalog.py. API reference:
 https://haryai.com/docs/video.md, https://haryai.com/docs/image.md,
 https://haryai.com/docs/api.md and https://haryai.com/docs/audio.md
 """
@@ -27,7 +27,7 @@ from PIL import Image
 
 import folder_paths
 
-from .models import AUDIO, CHAT, IMAGE, UNLOCK, VIDEO
+from . import catalog
 
 API = "https://api.haryai.com"
 VIDEO_BASE = API + "/api/v3"
@@ -35,20 +35,31 @@ NO_KEY = "Fill in api_key with your HaryAI key from https://haryai.com/en/dashbo
 KEY_TIP = "Your HaryAI key. It is saved in the workflow file: clear it before you share one."
 SEED_TIP = "Change it to run again with the same inputs (ComfyUI reuses cached results otherwise). Not sent to the model."
 
-RESOLUTIONS = [r for r in ("480p", "720p", "1080p") if any(r in m["resolutions"] for m in VIDEO.values())]
-DRAFT_MODELS = [name for name, m in VIDEO.items() if m["draft"]]
-# The default resolution: the highest one every model has, so a new node runs
-# whichever model is picked; when no resolution is shared by all (Seedance 2.6
-# has no 480p, Kling no 720p), the lowest one the default model (the first) has.
-_SHARED = [r for r in RESOLUTIONS if all(r in m["resolutions"] for m in VIDEO.values())]
-DEFAULT_RESOLUTION = _SHARED[-1] if _SHARED else next(r for r in RESOLUTIONS if r in next(iter(VIDEO.values()))["resolutions"])
-# Models that lack a resolution, grouped by what they have.
-_LIMITED = {}
-for _name, _m in VIDEO.items():
-    if _m["resolutions"] != RESOLUTIONS:
-        _LIMITED.setdefault(" and ".join(_m["resolutions"]), []).append(_name)
-RESOLUTION_TIP = " ".join(f"{', '.join(names)}: {res} only." for res, names in _LIMITED.items())
-UNLOCK_TIP = "Unlock: " + UNLOCK[0].lower() + UNLOCK[1:]
+UNLOCK_TIP = "Unlock: the same model with fewer content limits, at a smaller discount."
+
+
+def _draft_models():
+    return [name for name, m in catalog.VIDEO.items() if m["draft"]]
+
+
+def _resolution():
+    """The resolution widget. Its default is the highest one every model has,
+    so a new node runs whichever model is picked; when no resolution is shared
+    by all (Seedance 2.6 has no 480p, Kling no 720p), the lowest one the
+    default model (the first) has."""
+    models = catalog.VIDEO
+    choices = [r for r in catalog.RESOLUTIONS if any(r in m["resolutions"] for m in models.values())]
+    shared = [r for r in choices if all(r in m["resolutions"] for m in models.values())]
+    default = shared[-1] if shared else next(iter(models.values()))["resolutions"][0]
+    # Models that lack a resolution, grouped by what they have.
+    limited = {}
+    for name, m in models.items():
+        if m["resolutions"] != choices:
+            limited.setdefault(" and ".join(m["resolutions"]), []).append(name)
+    tip = " ".join(f"{', '.join(names)}: {res} only." for res, names in limited.items())
+    return (choices, {"default": default, "tooltip": tip})
+
+
 RATIOS = ["16:9", "9:16", "1:1", "4:3", "3:4", "21:9"]
 # Each reference video or audio clip is at least 2 s; each, and each kind
 # together, at most the model's references["seconds"] (2.5: 30, 2.0: 15);
@@ -59,7 +70,6 @@ REF_MIN_PIXELS, REF_MAX_PIXELS = 409_600, 8_295_044
 # 64 MB some proxies refuse.
 REF_MAX_BYTES = 45 * 1024 * 1024
 
-IMAGE_SIZES = [s for s in ("1K", "1.5K", "2K", "4K") if any(s in m["sizes"] for m in IMAGE.values())]
 IMAGE_RATIOS = ["1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2", "21:9"]
 # Models sized in pixels (dialect "size", Seedream): pixels per size at 1:1;
 # 1.5K stays under the 2.61 MP price step.
@@ -271,14 +281,14 @@ def _seed():
 class HaryAIVideo:
     @classmethod
     def INPUT_TYPES(cls):
-        longest = max(m["seconds"][1] for m in VIDEO.values())
-        shortest = min(m["seconds"][0] for m in VIDEO.values())
+        longest = max(m["seconds"][1] for m in catalog.VIDEO.values())
+        shortest = min(m["seconds"][0] for m in catalog.VIDEO.values())
         return {
             "required": {
                 "prompt": ("STRING", {"multiline": True, "default": "",
                                       "tooltip": "Subject, action, camera, light, style. Spoken lines in quotes (turn on generate_audio). Refer to references as image 1, video 1, audio 1."}),
-                "model": (list(VIDEO), {"tooltip": UNLOCK_TIP}),
-                "resolution": (RESOLUTIONS, {"default": DEFAULT_RESOLUTION, "tooltip": RESOLUTION_TIP}),
+                "model": (list(catalog.VIDEO), {"tooltip": UNLOCK_TIP}),
+                "resolution": _resolution(),
                 "ratio": (RATIOS, {"default": "16:9"}),
                 "duration": ("INT", {"default": 5, "min": shortest, "max": longest, "step": 1, "tooltip": "Seconds. Billed per second of output."}),
                 "generate_audio": ("BOOLEAN", {"default": False}),
@@ -304,19 +314,18 @@ class HaryAIVideo:
                        "The clip's last frame: connect it to first_frame of the next clip to continue the shot.")
     FUNCTION = "run"
     CATEGORY = "HaryAI/video"
-    DESCRIPTION = "Video through HaryAI (https://haryai.com): " + ", ".join(VIDEO) + ". Text to video, first and last frame, reference images, videos and audio, sound, draft mode."
 
     def run(self, prompt, model, resolution, ratio, duration, generate_audio, draft, seed, api_key="",
             first_frame=None, last_frame=None, reference_images=None, **refs):
         key = _key(api_key)
         if not prompt.strip():
             raise ValueError("The prompt is empty.")
-        m = VIDEO[model]
+        m = catalog.VIDEO[model]
         videos = [refs[f"reference_video_{i}"] for i in (1, 2, 3) if refs.get(f"reference_video_{i}") is not None]
         audios = [refs[f"reference_audio_{i}"] for i in (1, 2, 3) if refs.get(f"reference_audio_{i}") is not None]
         if draft:
             if not m["draft"]:
-                raise ValueError(f"{model} has no draft mode; {', '.join(DRAFT_MODELS)} have it.")
+                raise ValueError(f"{model} has no draft mode; {', '.join(_draft_models())} have it.")
             resolution = "480p"
         if resolution not in m["resolutions"]:
             raise ValueError(f"{model} has {', '.join(m['resolutions'])} only.")
@@ -383,7 +392,7 @@ class HaryAIVideoDraftToFinal:
         return {
             "required": {
                 "draft_task_id": ("STRING", {"default": "", "tooltip": "The task_id of a draft (HaryAI Video with draft on), finished within the last 14 days."}),
-                "model": (DRAFT_MODELS, {"tooltip": "The draft's model."}),
+                "model": (_draft_models(), {"tooltip": "The draft's model."}),
                 "seed": _seed(),
             },
             "optional": {
@@ -403,27 +412,28 @@ class HaryAIVideoDraftToFinal:
         task = (draft_task_id or "").strip()
         if not task:
             raise ValueError("draft_task_id is empty: connect task_id from a HaryAI Video node with draft on.")
-        body = {"model": VIDEO[model]["id"], "content": [{"type": "draft_task", "draft_task": {"id": task}}]}
+        body = {"model": catalog.VIDEO[model]["id"], "content": [{"type": "draft_task", "draft_task": {"id": task}}]}
         return _run_task(key, body, "Video final")
 
 
 class HaryAIImage:
     @classmethod
     def INPUT_TYPES(cls):
-        sizes = "; ".join(f"{name}: {', '.join(m['sizes'])}" for name, m in IMAGE.items())
+        choices = [s for s in ("1K", "1.5K", "2K", "4K") if any(s in m["sizes"] for m in catalog.IMAGE.values())]
+        sizes = "; ".join(f"{name}: {', '.join(m['sizes'])}" for name, m in catalog.IMAGE.items())
         return {
             "required": {
                 "prompt": ("STRING", {"multiline": True, "default": "",
                                       "tooltip": "What to draw, or for reference images, what to change. Refer to them as Image 1, Image 2."}),
-                "model": (list(IMAGE),),
-                "size": (IMAGE_SIZES, {"default": "1K", "tooltip": sizes}),
+                "model": (list(catalog.IMAGE),),
+                "size": (choices, {"default": "1K", "tooltip": sizes}),
                 "ratio": (IMAGE_RATIOS, {"default": "1:1"}),
                 "count": ("INT", {"default": 1, "min": 1, "max": 4, "tooltip": "Images per run, for Seedream and GPT-Image; the others make one."}),
                 "seed": _seed(),
             },
             "optional": {
                 "api_key": ("STRING", {"default": "", "tooltip": KEY_TIP}),
-                "images": ("IMAGE", {"tooltip": "Reference images or the image to edit (a batch). Up to " + ", ".join(f"{m['max_images']} on {name}" for name, m in IMAGE.items()) + "."}),
+                "images": ("IMAGE", {"tooltip": "Reference images or the image to edit (a batch). Up to " + ", ".join(f"{m['max_images']} on {name}" for name, m in catalog.IMAGE.items()) + "."}),
             },
         }
 
@@ -431,13 +441,12 @@ class HaryAIImage:
     RETURN_NAMES = ("images",)
     FUNCTION = "run"
     CATEGORY = "HaryAI/image"
-    DESCRIPTION = "Images through HaryAI (https://haryai.com): " + ", ".join(IMAGE) + ". Text to image, reference images and edits."
 
     def run(self, prompt, model, size, ratio, count, seed, api_key="", images=None):
         key = _key(api_key)
         if not prompt.strip():
             raise ValueError("The prompt is empty.")
-        m = IMAGE[model]
+        m = catalog.IMAGE[model]
         if size not in m["sizes"]:
             raise ValueError(f"{model} has {', '.join(m['sizes'])} only.")
         if images is not None and images.shape[0] > m["max_images"]:
@@ -476,19 +485,21 @@ class HaryAIImage:
         return (torch.stack(tensors),)
 
 
-# Keep the display name stored by workflows saved before dated Flash releases.
-_CHAT_CHOICES = {**CHAT, "DeepSeek V4.1 Flash": next(v for v in CHAT.values() if v["id"] == "deepseek-flash")}
+def _chat_models():
+    """The chat models, and the name workflows stored before dated Flash releases."""
+    flash = [m for m in catalog.CHAT.values() if m["id"] == "deepseek-flash"]
+    return {**catalog.CHAT, **({"DeepSeek V4.1 Flash": flash[0]} if flash else {})}
 
 
 class HaryAIChat:
     @classmethod
     def INPUT_TYPES(cls):
-        readers = [name for name, m in CHAT.items() if m["reads_images"]]
+        readers = [name for name, m in catalog.CHAT.items() if m["reads_images"]]
         return {
             "required": {
                 "prompt": ("STRING", {"multiline": True, "default": "",
                                       "tooltip": "What you want written: a video prompt from an idea, a storyboard, a shot list, dialogue."}),
-                "model": (list(_CHAT_CHOICES),),
+                "model": (list(_chat_models()),),
                 "system": ("STRING", {"multiline": True, "default": "",
                                       "tooltip": "Standing instructions, for example: Write one Seedance video prompt in English: subject, action, camera, light, style. Reply with the prompt only."}),
                 "temperature": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 2.0, "step": 0.1, "tooltip": "Lower is steadier, higher is more varied."}),
@@ -506,13 +517,12 @@ class HaryAIChat:
     OUTPUT_TOOLTIPS = ("The reply. Connect it to a prompt input (for example HaryAI Video's prompt).",)
     FUNCTION = "run"
     CATEGORY = "HaryAI/chat"
-    DESCRIPTION = "Chat models through HaryAI (https://haryai.com): " + ", ".join(CHAT) + ". Writes video prompts, storyboards and shot lists inside a workflow."
 
     def run(self, prompt, model, system, temperature, max_tokens, seed, api_key="", images=None):
         key = _key(api_key)
         if not prompt.strip():
             raise ValueError("The prompt is empty.")
-        m = _CHAT_CHOICES[model]
+        m = _chat_models()[model]
         if images is not None and not m["reads_images"]:
             raise ValueError(f"{model} doesn't read images; use one that does or disconnect images.")
         content = prompt
@@ -712,7 +722,7 @@ def _audio_preview(paths):
 
 
 def _audio_model():
-    return (list(AUDIO), {"tooltip": "Unlock: the same model with fewer content limits; it fetches your files and stores its output outside mainland China."})
+    return (list(catalog.AUDIO), {"tooltip": "Unlock: the same model with fewer content limits; it fetches your files and stores its output outside mainland China."})
 
 
 class HaryAIAudio:
@@ -743,13 +753,12 @@ class HaryAIAudio:
     OUTPUT_NODE = True
     FUNCTION = "run"
     CATEGORY = "HaryAI/audio"
-    DESCRIPTION = "Audio through HaryAI (https://haryai.com): " + ", ".join(AUDIO) + ". Speech, sound effects and music in one track from a prompt, with your own or preset voices, or the sound for an image or a video. " + AUDIO_TIP
 
     def run(self, prompt, model, seed, api_key="", preset_voices="", image=None, video=None, **voices):
         key = _key(api_key)
         if not prompt.strip():
             raise ValueError("The prompt is empty: write the lines to speak and the sound you want.")
-        m = AUDIO[model]
+        m = catalog.AUDIO[model]
         clips = [voices[f"voice_{i}"] for i in range(1, 7) if voices.get(f"voice_{i}") is not None]
         presets = [line.strip() for line in preset_voices.splitlines() if line.strip()]
         if len(clips) + len(presets) > m["references"]["audio"]:
@@ -783,7 +792,7 @@ class HaryAIAudio:
 class HaryAIDubVideo:
     @classmethod
     def INPUT_TYPES(cls):
-        languages = next(iter(AUDIO.values()))["dubbing"]
+        languages = next(iter(catalog.AUDIO.values()))["dubbing"]
         return {
             "required": {
                 "video": ("VIDEO", {"tooltip": "A video with Chinese or English speech, 4 to 360 s, 360p to 1080p."}),
@@ -806,11 +815,10 @@ class HaryAIDubVideo:
     OUTPUT_NODE = True
     FUNCTION = "run"
     CATEGORY = "HaryAI/audio"
-    DESCRIPTION = "Dubs a Chinese or English video into another language through HaryAI (" + ", ".join(AUDIO) + "): translated speech in voices like the original, the background kept, subtitles in both languages. Billed per second of the video. " + AUDIO_TIP
 
     def run(self, video, model, language, dialogue_enhancement, seed, api_key="", glossary=""):
         key = _key(api_key)
-        m = AUDIO[model]
+        m = catalog.AUDIO[model]
         if language not in m["dubbing"]:
             raise ValueError(f"{model} dubs into {', '.join(m['dubbing'])}.")
         terms = []
@@ -860,13 +868,12 @@ class HaryAISeparateAudio:
     OUTPUT_NODE = True
     FUNCTION = "run"
     CATEGORY = "HaryAI/audio"
-    DESCRIPTION = "Splits audio into voices, sound effects and music through HaryAI (" + ", ".join(AUDIO) + "). Billed per second of every track it returns. " + AUDIO_TIP
 
     def run(self, audio, prompt, model, seed, api_key=""):
         key = _key(api_key)
         if not prompt.strip():
             raise ValueError("The prompt is empty: say which tracks you want.")
-        m = AUDIO[model]
+        m = catalog.AUDIO[model]
         data, _ = _audio_wav(audio, "The audio", SEPARATE_SECONDS)
         body = {"model": m["id"], "output_format": "wav", "content": [
             {"type": "text", "text": prompt},
@@ -877,6 +884,25 @@ class HaryAISeparateAudio:
         lines = [f"{i}. {t.get('type') or 'track'}: {t.get('description') or ''}".rstrip(": ") for i, t in enumerate(tracks, 1)]
         tensors = [_audio_tensor(p) for p in paths[:m["tracks"]]]
         return {"ui": _audio_preview(paths), "result": tuple(tensors + [None] * (6 - len(tensors))) + ("\n".join(lines),)}
+
+
+def _describe():
+    """The nodes' descriptions, which name the models."""
+    HaryAIVideo.DESCRIPTION = "Video through HaryAI (https://haryai.com): " + ", ".join(catalog.VIDEO) + ". Text to video, first and last frame, reference images, videos and audio, sound, draft mode."
+    HaryAIImage.DESCRIPTION = "Images through HaryAI (https://haryai.com): " + ", ".join(catalog.IMAGE) + ". Text to image, reference images and edits."
+    HaryAIChat.DESCRIPTION = "Chat models through HaryAI (https://haryai.com): " + ", ".join(catalog.CHAT) + ". Writes video prompts, storyboards and shot lists inside a workflow."
+    HaryAIAudio.DESCRIPTION = "Audio through HaryAI (https://haryai.com): " + ", ".join(catalog.AUDIO) + ". Speech, sound effects and music in one track from a prompt, with your own or preset voices, or the sound for an image or a video. " + AUDIO_TIP
+    HaryAIDubVideo.DESCRIPTION = "Dubs a Chinese or English video into another language through HaryAI (" + ", ".join(catalog.AUDIO) + "): translated speech in voices like the original, the background kept, subtitles in both languages. Billed per second of the video. " + AUDIO_TIP
+    HaryAISeparateAudio.DESCRIPTION = "Splits audio into voices, sound effects and music through HaryAI (" + ", ".join(catalog.AUDIO) + "). Billed per second of every track it returns. " + AUDIO_TIP
+
+
+def _refresh():
+    if catalog.refresh():
+        _describe()
+
+
+_describe()
+threading.Thread(target=_refresh, daemon=True).start()
 
 
 # Keys differ from seedance-comfyui's (HaryAISeedance …), so both packages can be installed.
