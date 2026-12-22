@@ -62,7 +62,6 @@ REF_MAX_BYTES = 45 * 1024 * 1024
 
 IMAGE_SIZES = [s for s in ("1K", "1.5K", "2K", "4K") if any(s in m["sizes"] for m in IMAGE.values())]
 IMAGE_RATIOS = ["1:1", "3:4", "4:3", "9:16", "16:9", "2:3", "3:2", "21:9"]
-MAX_IMAGES = 14
 # Models sized in pixels (dialect "size", Seedream): pixels per size at 1:1;
 # 1.5K stays under the 2.61 MP price step.
 SIZE_PIXELS = {"1K": 1024 * 1024, "1.5K": 2_330_000, "2K": 2048 * 2048}
@@ -425,7 +424,7 @@ class HaryAIImage:
             },
             "optional": {
                 "api_key": ("STRING", {"default": "", "tooltip": KEY_TIP}),
-                "images": ("IMAGE", {"tooltip": f"Reference images or the image to edit (a batch, up to {MAX_IMAGES})."}),
+                "images": ("IMAGE", {"tooltip": "Reference images or the image to edit (a batch). Up to " + ", ".join(f"{m['max_images']} on {name}" for name, m in IMAGE.items()) + "."}),
             },
         }
 
@@ -442,8 +441,8 @@ class HaryAIImage:
         m = IMAGE[model]
         if size not in m["sizes"]:
             raise ValueError(f"{model} has {', '.join(m['sizes'])} only.")
-        if images is not None and images.shape[0] > MAX_IMAGES:
-            raise ValueError(f"At most {MAX_IMAGES} images.")
+        if images is not None and images.shape[0] > m["max_images"]:
+            raise ValueError(f"{model} takes at most {m['max_images']} images; {images.shape[0]} are connected.")
 
         if m["dialect"] == "size":  # Seedream: pixels, n, references inline
             body = {"model": m["id"], "prompt": prompt, "n": count, "size": _pixel_size(ratio, size),
