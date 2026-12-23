@@ -2,6 +2,7 @@
   {"id":"deepseek-flash","kind":"chat","name":"DeepSeek V4.1 Flash","readsImages":true},
   {"id":"deepseek-v4-pro","kind":"chat","name":"DeepSeek V4 Pro","readsImages":false},
   {"id":"MiniMax-M4","kind":"chat","name":"MiniMax M4","readsImages":true},
+  {"id":"kimi-k3.1-pro","kind":"chat","name":"Kimi K3.1 Pro","readsImages":true},
   {"id":"claude-opus-5-6","kind":"chat","name":"Claude Opus 5.6","readsImages":true},
   {"id":"claude-opus-5-5","kind":"chat","name":"Claude Opus 5.5","readsImages":true},
   {"id":"claude-fable-5-2","kind":"chat","name":"Claude Fable 5.2","readsImages":true},

@@ -12,7 +12,7 @@ ComfyUI nodes for [HaryAI](https://haryai.com/en/seedance-2-5-comfyui?utm_source
 | HaryAI Audio (Seed Audio) | HaryAI/audio | Seed Audio 1.5 and Seed Audio 1.5 Unlock: speech, sound effects and music in one track from a prompt, with your own voices or preset ones, or the sound for an image or a video (the video comes back with it). Outputs AUDIO, the VIDEO and SRT subtitles |
 | HaryAI Dub Video | HaryAI/audio | A Chinese or English video dubbed into one of 30 languages, the background kept. Outputs the dubbed AUDIO and VIDEO, and subtitles in both languages |
 | HaryAI Separate Audio | HaryAI/audio | Splits audio into up to 6 tracks (voices, sound effects, music, or kinds together). Outputs each track as AUDIO and a list of what each holds |
-| HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash, DeepSeek V4 Pro, MiniMax M4, Claude Opus 5.6, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.1 Terra and GPT-6 Luna: writes video prompts, storyboards and shot lists inside the workflow. Outputs the reply as text for any prompt input; DeepSeek V4.1 Flash, MiniMax M4, Claude Opus 5.6, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.1 Terra and GPT-6 Luna can also look at images |
+| HaryAI Chat (DeepSeek) | HaryAI/chat | DeepSeek V4.1 Flash, DeepSeek V4 Pro, MiniMax M4, Kimi K3.1 Pro, Claude Opus 5.6, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.1 Terra and GPT-6 Luna: writes video prompts, storyboards and shot lists inside the workflow. Outputs the reply as text for any prompt input; DeepSeek V4.1 Flash, MiniMax M4, Kimi K3.1 Pro, Claude Opus 5.6, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.1 Terra and GPT-6 Luna can also look at images |
 
 ## Install
 
@@ -67,10 +67,10 @@ Requests answer when they're done: ten seconds to a few minutes, a dubbing about
 | Input | What it does |
 |---|---|
 | prompt | What you want written |
-| model | DeepSeek V4.1 Flash, DeepSeek V4 Pro, MiniMax M4, Claude Opus 5.6, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.1 Terra or GPT-6 Luna |
+| model | DeepSeek V4.1 Flash, DeepSeek V4 Pro, MiniMax M4, Kimi K3.1 Pro, Claude Opus 5.6, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.1 Terra or GPT-6 Luna |
 | system | Standing instructions, for example "Write one Seedance video prompt: subject, action, camera, light, style. Reply with the prompt only." |
 | temperature, max_tokens | How varied, and the longest reply. max_tokens counts the thinking the model does before it answers (often 1,000 tokens or more), so keep it in the thousands |
-| images | Images for the model to look at (DeepSeek V4.1 Flash, MiniMax M4, Claude Opus 5.6, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.1 Terra and GPT-6 Luna) |
+| images | Images for the model to look at (DeepSeek V4.1 Flash, MiniMax M4, Kimi K3.1 Pro, Claude Opus 5.6, Claude Opus 5.5, Claude Fable 5.2, Claude Sonnet 5.6, Claude Sonnet 5.5, Claude Haiku 5.5, GPT-6.2 Sol, GPT-6.3 Astra, GPT-6.2 Astra, GPT-6.1 Terra and GPT-6 Luna) |
 
 ## Cost
 
