@@ -1,7 +1,6 @@
 {"models": [
-  {"id":"deepseek-flash","kind":"chat","name":"DeepSeek V4.1 Flash 1017","readsImages":true},
+  {"id":"deepseek-flash","kind":"chat","name":"DeepSeek V4.1 Flash","readsImages":true},
   {"id":"deepseek-v4-pro","kind":"chat","name":"DeepSeek V4 Pro","readsImages":false},
-  {"id":"deepseek-v4.1-flash-1214","kind":"chat","name":"DeepSeek V4.1 Flash 1214","readsImages":true},
   {"id":"MiniMax-M4","kind":"chat","name":"MiniMax M4","readsImages":true},
   {"id":"claude-opus-5-6","kind":"chat","name":"Claude Opus 5.6","readsImages":true},
   {"id":"claude-opus-5-5","kind":"chat","name":"Claude Opus 5.5","readsImages":true},
