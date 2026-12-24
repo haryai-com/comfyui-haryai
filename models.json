@@ -22,6 +22,7 @@
   {"id":"gpt-image-2.6-flare","kind":"image","name":"GPT-Image 2.6 Flare","sizes":["1K","2K","4K"],"dialect":"openai","references":{"image":16}},
   {"id":"doubao-seedance-2-6-261215","kind":"video","name":"Seedance 2.6","resolutions":["720p","1080p"],"seconds":{"min":4,"max":30},"api":"ark","references":{"image":30,"video":10,"audio":10,"seconds":30},"draft":false},
   {"id":"dreamina-seedance-2-6-261215","kind":"video","name":"Seedance 2.6 Unlock","resolutions":["720p","1080p"],"seconds":{"min":4,"max":30},"api":"ark","references":{"image":30,"video":10,"audio":10,"seconds":30},"draft":false},
+  {"id":"doubao-seedance-2-6-flash-261215","kind":"video","name":"Seedance 2.6 Flash","resolutions":["480p","720p","1080p"],"seconds":{"min":4,"max":30},"api":"ark","references":{"image":10,"video":5,"audio":5,"seconds":30},"draft":false},
   {"id":"dreamina-seedance-2-6-flash-261215","kind":"video","name":"Seedance 2.6 Flash Unlock","resolutions":["720p","1080p"],"seconds":{"min":4,"max":30},"api":"ark","references":{"image":10,"video":5,"audio":5,"seconds":30},"draft":false},
   {"id":"doubao-seedance-2-5-260628","kind":"video","name":"Seedance 2.5","resolutions":["480p","720p","1080p"],"seconds":{"min":4,"max":30},"api":"ark","references":{"image":30,"video":10,"audio":10,"seconds":30},"draft":true},
   {"id":"dreamina-seedance-2-5-260628","kind":"video","name":"Seedance 2.5 Unlock","resolutions":["480p","720p","1080p"],"seconds":{"min":4,"max":30},"api":"ark","references":{"image":30,"video":10,"audio":10,"seconds":30},"draft":true},
